@@ -388,3 +388,4 @@ export default {
     pts: { 'Rímsky tábor': [33, 16], 'Dunaj': [72, 79], 'Rímska cesta': [15, 97], 'Legionár': [52, 60], 'Za hranicou': [80, 34] },
   },
 };
+export { fall, snowfall, snowman };
