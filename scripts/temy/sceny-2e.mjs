@@ -1,0 +1,165 @@
+// Druhé kolo: spoločnosť, informatika, geografia.
+import { K, svg, r1, T, sky, lg, rg, shadow, bob, rot, move, flow, num, panel, flame, steam, flagSK, pole, SKIN, SKO } from './sceny-pomocne.mjs';
+
+const P = K.person;
+const coin = (x, y, s = 1) => T(x, y, `<ellipse cy="6" rx="26" ry="10" fill="#c49000"/><ellipse rx="26" ry="10" fill="#ffca28"/><ellipse rx="16" ry="5" fill="#ffe082"/>`, s);
+const note = (x, y, rotA = 0, s = 1) => T(x, y, `<g transform="rotate(${rotA})"><rect x="-50" y="-26" width="100" height="52" rx="6" fill="#81c784" stroke="#43a047" stroke-width="3"/><circle r="14" fill="#a5d6a7" stroke="#43a047" stroke-width="2"/><path d="M-40 -16h16M24 16h16" stroke="#43a047" stroke-width="3"/></g>`, s);
+const paperMap = (id) => `<defs>${lg(id, '#fbf3dc', '#f1e3bd')}</defs><path d="M40 60L330 30L620 60L910 30V600L620 630L330 600L40 630z" fill="url(#${id})" stroke="#d8c08a" stroke-width="4"/><path d="M330 30V600M620 60V630" stroke="#d8c08a" stroke-width="3" opacity=".7"/>`;
+const forest = (pts) => `<g>${pts.map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 -30L18 6H-18z" fill="#4a8f3c"/><path d="M0 -42L14 -14H-14z" fill="#5aa547"/><rect x="-3" y="6" width="6" height="8" fill="#6d4c41"/></g>`).join('')}</g>`;
+const compassRose = (s = 1, a = true) => `<g transform="scale(${s})"><circle r="80" fill="#fffaf0" stroke="#8d6e4a" stroke-width="6"/><circle r="64" fill="none" stroke="#d7c5a8" stroke-width="2"/>${a ? rot(`<path d="M0 -70L14 0H-14z" fill="#c62828"/><path d="M0 70L14 0H-14z" fill="#37474f"/>`, 0, 0, [-6, 6, -6], 3) : `<path d="M0 -70L14 0H-14z" fill="#c62828"/><path d="M0 70L14 0H-14z" fill="#37474f"/>`}<path d="M-70 0L0 -10L70 0L0 10z" fill="#bcaaa4"/><circle r="8" fill="#5d4037"/><path d="M-8 -96l8 -14l8 14" stroke="#c62828" stroke-width="5" fill="none" stroke-linejoin="round"/></g>`;
+
+export default {
+  /* ===== Obec a samospráva ===== */
+  obec: {
+    svg: svg(sky('#cde8f8', '#eef7fc', 'ob0') + K.cloud({ x: 200, y: 80, s: 0.7 }) + K.cloud({ x: 1000, y: 70, s: 0.6 }) + `<path d="M0 470q600 -20 1200 0V640H0z" fill="#c5c0b5"/><g stroke="#b3ada0" stroke-width="2">${Array.from({ length: 15 }, (_, i) => `<path d="M${i * 86} 470V640"/>`).join('')}<path d="M0 540H1200M0 600H1200"/></g>`
+      + T(600, 470, shadow(0, 2, 280) + `<rect x="-250" y="-260" width="500" height="260" fill="#f5e8cf"/><rect x="-250" y="-260" width="500" height="20" fill="#e8d6b2"/><path d="M-280 -254L0 -340L280 -254z" fill="#c0503a"/><path d="M-280 -254L0 -340L20 -334L-260 -248z" fill="#fff" opacity=".12"/>`
+        + `<rect x="-40" y="-420" width="80" height="110" fill="#f0dfc0"/><path d="M-50 -420L0 -470L50 -420z" fill="#8d3f2c"/><circle cy="-372" r="26" fill="#fff" stroke="#8d6e63" stroke-width="4"/>` + rot(`<path d="M0 -372V-390" stroke="#37474f" stroke-width="4" stroke-linecap="round"/>`, 0, -372, [0, 360], 60) + rot(`<path d="M0 -372H14" stroke="#37474f" stroke-width="4" stroke-linecap="round"/>`, 0, -372, [0, 360], 720)
+        + `<g fill="#bfe3f7" stroke="#fff" stroke-width="6">${[-200, -110, 70, 160].map(x => `<rect x="${x}" y="-210" width="60" height="70"/>`).join('')}${[-200, 160].map(x => `<rect x="${x}" y="-110" width="60" height="70"/>`).join('')}</g>`
+        + `<g transform="translate(-110 -210)"><rect width="60" height="70" fill="#ffe7a8"/><rect x="8" y="40" width="44" height="8" fill="#8d6e63"/>${[14, 30, 46].map(x => `<circle cx="${x}" cy="32" r="6" fill="#5d4037"/>`).join('')}</g>`
+        + `<rect x="-40" y="-120" width="80" height="120" rx="6" fill="#8a5a3a"/><path d="M0 -120V0" stroke="#6d4430" stroke-width="3"/><path d="M-70 -8h140v8h-140z" fill="#bcaaa4"/>`
+        + T(-280, -110, pole(0, 0, 110, flagSK(66), 66).replace('<circle cx="-3" cy="-14" r="8" fill="#ffca28"/>', '')))
+      // voľby
+      + T(200, 560, P({ h: 150, top: '#7e57c2', bottom: '#37474f', style: 'long', hair: '#5d4037', arm: 'hold', x: -70 }) + `<rect x="-20" y="-110" width="110" height="110" rx="8" fill="#eceff1" stroke="#90a4ae" stroke-width="4"/><rect x="10" y="-114" width="50" height="8" rx="3" fill="#455a64"/><path d="M20 -70h50M20 -50h50" stroke="#cfd8dc" stroke-width="4"/>` + `<g><animateTransform attributeName="transform" type="translate" values="-30 0;30 30;30 30" keyTimes="0;.5;1" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.45;.5;1" dur="3s" repeatCount="indefinite"/><rect x="0" y="-160" width="34" height="44" rx="3" fill="#fff" stroke="#b0bec5" stroke-width="2"/><path d="M8 -140l6 6l12 -14" stroke="#1e88e5" stroke-width="3" fill="none"/></g>`)
+      // občania
+      + [[930, '#43a047', 'short', '#3e2723'], [990, '#ef6c00', 'bun', '#bdbdbd'], [1050, '#1e88e5', 'cap', '#212121'], [1110, '#ec407a', 'long', '#8d5a3b']].map(([x, c, st, h], i) => T(x, 590, bob(P({ h: 150 - (i % 2) * 14, top: c, style: st, hair: h, arm: i === 2 ? 'wave' : undefined }), -3, 1.6, i * 0.3))).join('')),
+    pts: { 'Obecný úrad': [50, 62], 'Voľby': [17, 74], 'Občania': [85, 60], 'Zasadacia miestnosť': [38, 30] },
+  },
+
+  /* ===== Rodinný rozpočet ===== */
+  'rodinny-rozpocet': {
+    svg: svg(sky('#f2f8ef', '#e6f1e1', 'rr0') + `<rect y="520" width="1200" height="120" fill="#d7c7ae"/><rect y="520" width="1200" height="12" fill="#e5d8c3"/>`
+      + T(600, 520, `<path d="M-70 0L-40 -30H40L70 0z" fill="#6d4c41"/><rect x="-10" y="-430" width="20" height="400" rx="6" fill="#8d6e63"/><circle cy="-440" r="18" fill="#ffca28" stroke="#c49000" stroke-width="4"/>`
+        + rot(`<path d="M-300 -420H300" stroke="#6d4c41" stroke-width="14" stroke-linecap="round"/>`
+          + [-1, 1].map(sd => `<g><path d="M${sd * 300} -420L${sd * 300 - 80} -300M${sd * 300} -420L${sd * 300 + 80} -300" stroke="#8d6e63" stroke-width="3"/><path d="M${sd * 300 - 100} -300H${sd * 300 + 100}Q${sd * 300 + 90} -250 ${sd * 300} -250Q${sd * 300 - 90} -250 ${sd * 300 - 100} -300z" fill="${sd < 0 ? '#c8e6c9' : '#ffcdd2'}" stroke="${sd < 0 ? '#66bb6a' : '#ef5350'}" stroke-width="4"/></g>`).join('')
+          + coin(-340, -312) + coin(-300, -318) + coin(-260, -312) + coin(-320, -330) + coin(-280, -336) + `<rect x="-300" y="-390" width="90" height="56" rx="6" fill="#fff8e1" stroke="#d7c5a8" stroke-width="3" transform="rotate(-8 -255 -362)"/><path d="M-290 -372l45 22l40 -30" stroke="#d7c5a8" stroke-width="3" fill="none" transform="rotate(-8 -255 -362)"/>`
+          + `<g transform="translate(300 -300)"><path d="M-70 0V-70H-20V0z" fill="#ff8a65"/><path d="M-60 -70q15 -26 30 0" stroke="#e64a19" stroke-width="5" fill="none"/><rect x="-10" y="-50" width="50" height="50" rx="4" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><path d="M0 -38h30M0 -26h30M0 -14h20" stroke="#90a4ae" stroke-width="3"/><path d="M48 0l6 -30h20l6 30z" fill="#4fc3f7"/></g>`, 0, -420, [-3, 3, -3], 4))
+      + T(170, 500, shadow(0, 20, 120) + `<path d="M-110 -110H90Q110 -110 110 -90V0Q110 20 90 20H-110z" fill="#6d4c41"/><path d="M-110 -110H90Q110 -110 110 -90V-60H-110z" fill="#5d4037"/>` + note(-10, -130, -8, 0.9) + note(20, -140, 6, 0.9) + `<rect x="40" y="-70" width="80" height="50" rx="12" fill="#4e342e"/><circle cx="66" cy="-45" r="10" fill="#ffca28"/>`)
+      + T(1000, 500, shadow(0, 20, 120) + `<ellipse cy="-70" rx="110" ry="84" fill="#f48fb1"/><circle cx="96" cy="-80" r="30" fill="#f48fb1"/><ellipse cx="110" cy="-80" rx="14" ry="12" fill="#f06292"/><circle cx="104" cy="-84" r="3" fill="#880e4f"/><circle cx="116" cy="-84" r="3" fill="#880e4f"/><circle cx="70" cy="-110" r="6" fill="#37474f"/><path d="M40 -150l20 -30l16 26z" fill="#f06292"/><path d="M-60 -10v24M-20 -6v20M30 -6v20M60 -10v24" stroke="#ec407a" stroke-width="16" stroke-linecap="round"/><rect x="-30" y="-152" width="60" height="10" rx="5" fill="#ad1457"/><path d="M-110 -70q-30 -10 -30 -40" stroke="#f48fb1" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="-30" cy="-100" rx="30" ry="18" fill="#fff" opacity=".3"/>`
+        + `<g><animateTransform attributeName="transform" type="translate" values="0 -80;0 0;0 0" keyTimes="0;.4;1" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.38;.42;1" dur="2.4s" repeatCount="indefinite"/>${coin(0, -170, 0.8)}</g>`)),
+    pts: { 'Príjmy': [25, 30], 'Výdavky': [75, 30], 'Rovnováha': [50, 6], 'Sporenie': [83, 85], 'Peňaženka': [14, 85] },
+  },
+
+  /* ===== Deľba moci ===== */
+  'delba-moci': {
+    svg: svg(sky('#eef2f7', '#e1e8f1', 'dm0')
+      + T(600, 610, shadow(0, 0, 420, 0.15) + `<path d="M-440 -50Q-220 -90 0 -66Q220 -90 440 -50V0Q220 -40 0 -16Q-220 -40 -440 0z" fill="#8d3f2c"/><path d="M-420 -60Q-220 -100 -6 -76V-30Q-220 -56 -420 -16z" fill="#fffaf0" stroke="#d7c5a8" stroke-width="3"/><path d="M420 -60Q220 -100 6 -76V-30Q220 -56 420 -16z" fill="#fffaf0" stroke="#d7c5a8" stroke-width="3"/>`)
+      // súdna moc = stredný stĺp váh (budova súdu)
+      + T(600, 540, `<rect x="-90" y="-20" width="180" height="20" fill="#d7c5a8"/><rect x="-70" y="-330" width="140" height="310" fill="#f5efe2"/><g fill="#fffaf0" stroke="#d7c5a8" stroke-width="2">${[-56, -20, 16].map(x => `<rect x="${x}" y="-310" width="22" height="280"/>`).join('')}</g><path d="M-90 -330L0 -390L90 -330z" fill="#e8dcc4"/><circle cy="-360" r="12" fill="#c9a24a"/>`)
+      + rot(`<path d="M190 150H1010" stroke="#6d4c41" stroke-width="16" stroke-linecap="round"/><circle cx="600" cy="150" r="16" fill="#c9a24a"/>`
+        + [[230, 'zak'], [970, 'vyk']].map(([x, k]) => `<path d="M${x} 150L${x - 110} 330M${x} 150L${x + 110} 330" stroke="#8d6e63" stroke-width="4"/><path d="M${x - 150} 330H${x + 150}Q${x + 130} 370 ${x} 370Q${x - 130} 370 ${x - 150} 330z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="4"/>`
+          + (k === 'zak' ? `<g transform="translate(${x} 330)"><rect x="-110" y="-110" width="220" height="110" fill="#e3e8ee"/><rect x="-110" y="-110" width="220" height="18" fill="#cfd8dc"/><g fill="#90a4ae">${[-90, -55, -20, 15, 50, 85].map(xx => `<rect x="${xx - 8}" y="-84" width="16" height="74"/>`).join('')}</g><g transform="translate(-14 -110)">${pole(0, -64, 64, flagSK(54), 54).replace('<circle cx="-3" cy="-14" r="8" fill="#ffca28"/>', '')}</g></g>`
+            : `<g transform="translate(${x} 330)"><rect x="-110" y="-130" width="220" height="130" fill="#efe3cc"/><path d="M-124 -128L0 -166L124 -128z" fill="#a1887f"/><g fill="#bfe3f7" stroke="#fff" stroke-width="4">${[-80, -30, 20, 70].map(xx => `<rect x="${xx - 14}" y="-110" width="28" height="34"/><rect x="${xx - 14}" y="-62" width="28" height="34"/>`).join('')}</g><g transform="translate(-10 -166)">${pole(0, -60, 60, flagSK(54), 54).replace('<circle cx="-3" cy="-14" r="8" fill="#ffca28"/>', '')}</g></g>`)).join(''), 600, 150, [-2, 2, -2], 5)
+      + `<g fill="none" stroke="#7e57c2" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"><path d="M300 60Q600 -30 900 60"><animate attributeName="stroke-dashoffset" values="52;0" dur="1.4s" repeatCount="indefinite"/></path></g><path d="M300 60l-4 -26l24 14zM900 60l4 -26l-24 14z" fill="#7e57c2"/>`),
+    pts: { 'Zákonodarná moc': [19, 33], 'Výkonná moc': [81, 30], 'Súdna moc': [50, 48], 'Ústava': [50, 90], 'Rovnováha': [50, 4] },
+  },
+
+  /* ===== Médiá a dezinformácie ===== */
+  'media-dezinformacie': {
+    svg: svg(sky('#f3f4f8', '#e7e9f1', 'md0')
+      + T(400, 330, `<rect x="-200" y="-300" width="400" height="600" rx="40" fill="#263238"/><rect x="-180" y="-260" width="360" height="510" rx="14" fill="#fff"/><rect x="-40" y="-284" width="80" height="10" rx="5" fill="#37474f"/>`
+        + `<circle cx="-130" cy="-210" r="26" fill="#90caf9"/><circle cx="-130" cy="-218" r="10" fill="#fff"/><path d="M-148 -194q18 -20 36 0" fill="#fff"/><path d="M-92 -218h120M-92 -198h80" stroke="#b0bec5" stroke-width="8" stroke-linecap="round"/>`
+        + `<rect x="-150" y="-160" width="300" height="34" rx="6" fill="#ef5350"/><rect x="-150" y="-116" width="220" height="24" rx="6" fill="#ef9a9a"/>`
+        + `<rect x="-150" y="-70" width="300" height="190" rx="10" fill="#ffe082"/><path d="M-150 90L-70 10L0 70L60 20L150 100V110Q150 120 140 120H-140Q-150 120 -150 110z" fill="#ffb300"/><circle cx="90" cy="-20" r="24" fill="#fff59d"/>`
+        + `<path d="M-150 150h300M-150 176h260M-150 202h280" stroke="#cfd8dc" stroke-width="10" stroke-linecap="round"/>`
+        + `<g><animateMotion path="M-60 -170L60 -120L-20 10L-100 -180z" dur="8s" repeatCount="indefinite"/><circle r="56" fill="#bbdefb" fill-opacity=".35" stroke="#1e88e5" stroke-width="12"/><path d="M40 40L100 100" stroke="#1e88e5" stroke-width="18" stroke-linecap="round"/><path d="M-30 -24q10 -14 26 -16" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></g>`)
+      + [[160, '#43a047', 'ok'], [300, '#e53935', 'no'], [440, '#fb8c00', 'q']].map(([y, c, k], i) => T(860, y, `<g><animateTransform attributeName="transform" type="scale" values="1;1;1.15;1;1" keyTimes="0;${(0.1 + i * 0.25).toFixed(2)};${(0.15 + i * 0.25).toFixed(2)};${(0.2 + i * 0.25).toFixed(2)};1" dur="8s" repeatCount="indefinite"/><circle r="56" fill="${c}"/><circle r="46" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/>${k === 'ok' ? '<path d="M-22 0l14 14l28 -30" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : k === 'no' ? '<path d="M-20 -20l40 40M20 -20l-40 40" stroke="#fff" stroke-width="12" stroke-linecap="round"/>' : '<path d="M-16 -16q0 -20 16 -20q18 0 18 18q0 12 -14 18q-4 4 -4 12" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><circle cy="30" r="6" fill="#fff"/>'}</g>`) + `<path d="M940 ${y}h160" stroke="#cfd8dc" stroke-width="14" stroke-linecap="round"/><path d="M940 ${y + 26}h110" stroke="#e0e0e0" stroke-width="10" stroke-linecap="round"/>`).join('')),
+    pts: { 'Nadpis': [33, 22], 'Autor': [23, 13], 'Obrázok': [37, 52], 'Overené': [72, 36], 'Nepravdivé': [72, 58], 'Neoverené': [72, 80] },
+  },
+
+  /* ===== Bezpečnosť na internete ===== */
+  'bezpecnost-internet': {
+    svg: svg(sky('#eef3fb', '#e2eaf6', 'bi0')
+      + T(600, 470, shadow(0, 34, 300, 0.12) + `<rect x="-230" y="-300" width="460" height="290" rx="20" fill="#37474f"/><rect x="-210" y="-280" width="420" height="250" rx="8" fill="#e3f2fd"/><path d="M-290 0H290L260 34H-260z" fill="#546e7a"/><rect x="-290" y="-12" width="580" height="16" rx="6" fill="#78909c"/>`
+        + T(0, -155, `<g><animateTransform attributeName="transform" type="scale" values="1;1.06;1" dur="2s" repeatCount="indefinite"/><path d="M0 -100L80 -70V0Q80 60 0 100Q-80 60 -80 0V-70z" fill="#43a047"/><path d="M0 -100L80 -70V0Q80 60 0 100z" fill="#2e7d32"/><path d="M-34 0l22 22l44 -48" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`))
+      + T(190, 200, panel(-130, -110, 260, 220, '#ffffff', '#d6e0ec', 22) + `<g><animateTransform attributeName="transform" type="translate" values="0 -22;0 -22;0 0;0 0" keyTimes="0;.85;.9;1" dur="4s" repeatCount="indefinite"/><path d="M-34 -10V-40Q-34 -76 0 -76Q34 -76 34 -40V-10" stroke="#90a4ae" stroke-width="14" fill="none"/></g><rect x="-56" y="-14" width="112" height="84" rx="12" fill="#ffb300"/><circle cy="18" r="12" fill="#5d4037"/><rect x="-5" y="18" width="10" height="28" fill="#5d4037"/>` + `<g fill="#37474f">${[-80, -50, -20, 10, 40, 70].map((x, i) => `<circle cx="${x}" cy="94" r="8"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(i / 7).toFixed(2)};${((i + 1) / 7).toFixed(2)};1" dur="4s" repeatCount="indefinite"/></circle>`).join('')}</g>`)
+      + T(190, 470, panel(-130, -100, 260, 200, '#ffffff', '#d6e0ec', 22) + `<rect x="-100" y="-60" width="200" height="120" rx="12" fill="#e8eaf6" stroke="#9fa8da" stroke-width="3"/><circle cx="-50" cy="-10" r="22" fill="#9fa8da"/><path d="M-80 40q30 -40 60 0" fill="#9fa8da"/><path d="M0 -30h70M0 -6h60M0 18h40" stroke="#9fa8da" stroke-width="7" stroke-linecap="round"/><g transform="translate(80 50)"><circle r="26" fill="#e53935"/><path d="M-10 -2v-8q0 -12 10 -12q10 0 10 12v8" stroke="#fff" stroke-width="5" fill="none"/><rect x="-14" y="-2" width="28" height="20" rx="4" fill="#fff"/></g>`)
+      + T(1010, 230, panel(-130, -130, 260, 260, '#ffffff', '#d6e0ec', 22) + `<path d="M0 -130V-20" stroke="#546e7a" stroke-width="4"/>` + rot(`<path d="M0 -20v50q0 30 -30 30q-30 0 -30 -26" stroke="#546e7a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-60 34l-10 -16l18 4z" fill="#546e7a"/><g transform="translate(0 -24)"><rect x="-56" y="-34" width="112" height="72" rx="8" fill="#fff" stroke="#e53935" stroke-width="5"/><path d="M-56 -34L0 6L56 -34" stroke="#e53935" stroke-width="5" fill="none"/></g>`, 0, -130, [-6, 6, -6], 2))
+      + T(1010, 490, panel(-130, -100, 260, 200, '#ffffff', '#d6e0ec', 22) + `<g fill="none" stroke="#78909c" stroke-width="12"><rect x="-80" y="-22" width="80" height="44" rx="22" transform="rotate(-30 -40 0)"/><rect x="0" y="-22" width="80" height="44" rx="22" transform="rotate(-30 40 0)"/></g><g transform="translate(60 40)"><circle r="34" fill="#fff" stroke="#e53935" stroke-width="9"/><path d="M-24 24L24 -24" stroke="#e53935" stroke-width="9"/></g>`)),
+    pts: { 'Ochrana zariadenia': [50, 52], 'Silné heslo': [16, 13], 'Phishing': [84, 15], 'Neznáme odkazy': [84, 63], 'Osobné údaje': [16, 63] },
+  },
+
+  /* ===== Počítač ===== */
+  pocitac: {
+    svg: svg(sky('#eef2f6', '#e2e8ee', 'pc0') + `<rect y="470" width="1200" height="170" fill="#b8a48a"/><rect y="470" width="1200" height="16" fill="#cbb79c"/>`
+      + T(600, 470, shadow(0, 2, 120) + `<path d="M-50 0L-30 -40H30L50 0z" fill="#455a64"/><rect x="-10" y="-120" width="20" height="90" fill="#546e7a"/><rect x="-250" y="-420" width="500" height="310" rx="18" fill="#263238"/><rect x="-232" y="-402" width="464" height="262" rx="8" fill="#1e88e5"/>`
+        + `<rect x="-232" y="-402" width="464" height="262" rx="8" fill="url(#pc1)"/><defs>${lg('pc1', '#42a5f5', '#1565c0')}</defs><g fill="#fff" opacity=".9">${[[-200, -370], [-200, -300], [-200, -230]].map(([x, y]) => `<rect x="${x}" y="${y}" width="44" height="44" rx="8"/>`).join('')}</g><rect x="-120" y="-370" width="300" height="190" rx="8" fill="#fff"/><rect x="-120" y="-370" width="300" height="26" rx="8" fill="#90caf9"/><path d="M-100 -320h200M-100 -296h160M-100 -272h220M-100 -248h120" stroke="#cfd8dc" stroke-width="10" stroke-linecap="round"/>`
+        + `<rect x="-6" y="-416" width="12" height="8" rx="3" fill="#37474f"/><circle cy="-412" r="4" fill="#4caf50"><animate attributeName="opacity" values="1;.2;1" dur="1.5s" repeatCount="indefinite"/></circle>`
+        + `<rect x="-200" y="20" width="380" height="80" rx="10" fill="#cfd8dc"/><g fill="#fff" stroke="#b0bec5" stroke-width="2">${Array.from({ length: 3 }, (_, r) => Array.from({ length: 13 }, (_, c) => `<rect x="${-190 + c * 28}" y="${30 + r * 22}" width="24" height="18" rx="3"/>`).join('')).join('')}</g>`
+        + `<g><animate attributeName="fill" values="#fff;#90caf9;#fff" dur=".6s" repeatCount="indefinite"/></g>`
+        + move(`<g transform="translate(260 70)"><path d="M-30 0Q-30 -40 0 -40Q30 -40 30 0V20Q30 50 0 50Q-30 50 -30 20z" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><path d="M0 -40V0M-30 0H30" stroke="#90a4ae" stroke-width="3"/><path d="M0 -40Q-20 -90 -80 -70" stroke="#90a4ae" stroke-width="3" fill="none"/></g>`, '0 0;16 -6;0 0', 2))
+      + `<g transform="translate(600 30)"><rect x="-40" y="0" width="80" height="34" rx="12" fill="#37474f"/><circle cy="17" r="10" fill="#1e88e5"/><circle cy="17" r="4" fill="#0d47a1"/></g><path d="M600 64V54" stroke="#37474f" stroke-width="4"/>`
+      + T(180, 470, shadow(0, 2, 60) + `<rect x="-50" y="-200" width="100" height="200" rx="14" fill="#455a64"/><circle cy="-140" r="30" fill="#263238"/><circle cy="-140" r="14" fill="#546e7a"/><circle cy="-60" r="40" fill="#263238"/><circle cy="-60" r="18" fill="#546e7a"><animate attributeName="r" values="18;22;18" dur=".4s" repeatCount="indefinite"/></circle>`
+        + `<g fill="none" stroke="#90a4ae" stroke-width="5" stroke-linecap="round">${[0, 1, 2].map(i => `<path d="M${70 + i * 22} -120q16 30 0 60"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${i * 0.3}s" repeatCount="indefinite"/></path>`).join('')}</g>`)
+      + T(1040, 470, shadow(0, 2, 120) + `<rect x="-110" y="-130" width="220" height="130" rx="14" fill="#cfd8dc"/><rect x="-110" y="-130" width="220" height="30" rx="14" fill="#eceff1"/><rect x="-80" y="-70" width="160" height="14" rx="4" fill="#37474f"/><circle cx="80" cy="-30" r="6" fill="#4caf50"/>`
+        + `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 60;0 60" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/><rect x="-60" y="-200" width="120" height="140" fill="#fff" stroke="#e0e0e0" stroke-width="2"/><path d="M-40 -180h80M-40 -160h60M-40 -140h80" stroke="#90a4ae" stroke-width="5"/></g><rect x="-110" y="-100" width="220" height="40" fill="#cfd8dc"/>`)),
+    pts: { 'Monitor': [50, 42], 'Klávesnica': [47, 90], 'Myš': [72, 92], 'Tlačiareň': [87, 82], 'Reproduktor': [15, 80], 'Kamera': [50, 3] },
+  },
+
+  /* ===== Mapa ===== */
+  mapa: {
+    svg: svg(sky('#e9dcc4', '#dccaaa', 'mp0') + paperMap('mp1')
+      + `<path d="M40 420Q200 380 330 430T620 420T910 380V470Q760 470 620 500T330 520T40 520z" fill="#7cc3ea"/><path d="M40 450Q200 410 330 460T620 450T910 410" stroke="#b3e1f7" stroke-width="4" fill="none" stroke-dasharray="20 16"><animate attributeName="stroke-dashoffset" values="72;0" dur="2s" repeatCount="indefinite"/></path>`
+      + forest([[520, 300], [560, 280], [600, 310], [640, 290], [580, 340], [680, 320], [720, 300]])
+      + `<g transform="translate(220 200)"><rect x="-26" y="-20" width="52" height="40" fill="#e57373"/><path d="M-34 -18L0 -46L34 -18z" fill="#c62828"/></g><g transform="translate(300 230)"><rect x="-20" y="-16" width="40" height="32" fill="#e57373"/><path d="M-28 -14L0 -36L28 -14z" fill="#c62828"/></g><g transform="translate(780 180)"><rect x="-14" y="-40" width="28" height="60" fill="#8d6e63"/><path d="M0 -40v-26M-10 -56h20" stroke="#5d4037" stroke-width="5"/></g>`
+      + `<path d="M300 250Q380 380 500 380Q640 380 700 300Q740 240 780 230" stroke="#e53935" stroke-width="7" fill="none" stroke-dasharray="16 12" stroke-linecap="round"/>`
+      + `<circle r="14" fill="#e53935" stroke="#fff" stroke-width="4"><animateMotion path="M300 250Q380 380 500 380Q640 380 700 300Q740 240 780 230" dur="7s" repeatCount="indefinite"/></circle>`
+      + `<path d="M110 570H330" stroke="#37474f" stroke-width="14"/><path d="M110 570H220" stroke="#fff" stroke-width="8"/><path d="M110 560v20M220 560v20M330 560v20" stroke="#37474f" stroke-width="4"/>`
+      + T(1045, 170, compassRose(1))
+      + T(1045, 430, panel(-120, -110, 240, 220, '#fffaf0', '#d7c5a8', 14) + `<rect x="-90" y="-80" width="40" height="26" fill="#e57373"/><rect x="-90" y="-34" width="40" height="26" fill="#7cc3ea"/>${forest([[-70, 32]])}<path d="M-90 74h40" stroke="#e53935" stroke-width="6" stroke-dasharray="10 6"/><path d="M-30 -67h100M-30 -21h90M-30 25h80M-30 71h100" stroke="#bcaaa4" stroke-width="8" stroke-linecap="round"/>`)),
+    pts: { 'Smerová ružica': [87, 4], 'Legenda': [87, 88], 'Mierka': [18, 94], 'Trasa': [40, 63], 'Rieka a les': [52, 76] },
+  },
+
+  /* ===== Sopky a zemetrasenia ===== */
+  'sopky-zemetrasenia': {
+    svg: svg(sky('#bfe3f7', '#f2e8dc', 'sz0') + `<defs>${lg('sz1', '#ff7043', '#d84315')}${lg('sz2', '#8d6e63', '#5d4037')}</defs>`
+      + `<path d="M0 300H1200V640H0z" fill="#a1887f"/><path d="M0 380H1200V460H0z" fill="#8d6e63"/><path d="M0 460H1200V560H0z" fill="#795548"/><path d="M0 560H1200V640H0z" fill="#e65100"/><path d="M0 560Q300 540 600 560T1200 560" stroke="#ff9800" stroke-width="8" fill="none"/>`
+      + `<path d="M180 300L500 90H620L900 300z" fill="url(#sz2)"/><path d="M500 90H620L640 110H480z" fill="#4e342e"/><path d="M560 100V560" stroke="url(#sz1)" stroke-width="40"/><path d="M560 100V560" stroke="#ffcc80" stroke-width="10" stroke-dasharray="30 30"><animate attributeName="stroke-dashoffset" values="0;60" dur="1s" repeatCount="indefinite"/></path>`
+      + `<ellipse cx="560" cy="575" rx="190" ry="44" fill="#ff7043"/><ellipse cx="560" cy="575" rx="120" ry="24" fill="#ffab40"><animate attributeName="rx" values="110;130;110" dur="2s" repeatCount="indefinite"/></ellipse>`
+      + `<path d="M520 100Q470 160 440 240" stroke="#ff5722" stroke-width="22" fill="none" stroke-linecap="round"><animate attributeName="d" values="M520 100Q500 110 490 120;M520 100Q470 160 440 240;M520 100Q470 160 440 240" keyTimes="0;.6;1" dur="5s" repeatCount="indefinite"/></path><path d="M600 100Q650 170 680 260" stroke="#ff7043" stroke-width="16" fill="none" stroke-linecap="round"/>`
+      + `<g fill="#ff9800">${[0, 1, 2, 3].map(i => `<circle cx="560" cy="80" r="7"><animate attributeName="cy" values="90;${-10 + i * 10}" dur="1.6s" begin="${i * 0.4}s" repeatCount="indefinite"/><animate attributeName="cx" values="560;${500 + i * 40}" dur="1.6s" begin="${i * 0.4}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" begin="${i * 0.4}s" repeatCount="indefinite"/></circle>`).join('')}</g>`
+      + `<g fill="#757575">${[0, 1, 2].map(i => `<circle cx="560" cy="70" r="30"><animate attributeName="cy" values="70;-40" dur="4s" begin="${i * 1.3}s" repeatCount="indefinite"/><animate attributeName="r" values="24;60" dur="4s" begin="${i * 1.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="4s" begin="${i * 1.3}s" repeatCount="indefinite"/></circle>`).join('')}</g>`
+      + `<path d="M960 300L940 380L975 460L950 560" stroke="#3e2723" stroke-width="6" fill="none"/>`
+      + `<g><animateTransform attributeName="transform" type="translate" values="0 0;-4 2;4 -2;-3 1;0 0;0 0" keyTimes="0;.1;.2;.3;.4;1" dur="3s" repeatCount="indefinite"/><rect x="1000" y="210" width="90" height="90" fill="#eceff1"/><path d="M990 214L1045 170L1100 214z" fill="#90a4ae"/><rect x="1030" y="250" width="26" height="50" fill="#78909c"/></g>`
+      + `<circle cx="960" cy="520" r="14" fill="#ffeb3b" stroke="#e65100" stroke-width="4"/><g fill="none" stroke="#ffd54f" stroke-width="4">${[40, 80, 120].map((r, i) => `<circle cx="960" cy="520" r="${r}"><animate attributeName="r" values="14;${r + 40}" dur="3s" begin="${i}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="3s" begin="${i}s" repeatCount="indefinite"/></circle>`).join('')}</g>`),
+    pts: { 'Magmatický krb': [47, 90], 'Sopúch': [47, 55], 'Kráter a erupcia': [47, 7], 'Láva': [36, 33], 'Ohnisko zemetrasenia': [80, 88], 'Zlom': [80, 62] },
+  },
+
+  /* ===== Povrch a rieky Slovenska ===== */
+  'slovensko-povrch': {
+    svg: svg(sky('#a9d6f3', '#eaf6fd', 'sp0') + K.cloud({ x: 600, y: 80, s: 0.8 }) + K.cloud({ x: 950, y: 120, s: 0.6 })
+      + `<path d="M0 330L60 200L120 240L190 70L260 180L320 120L400 260L480 300V640H0z" fill="#8492a4"/><path d="M190 70L222 120L204 116L190 140L172 112L160 118z" fill="#fff"/><path d="M320 120L344 156L330 152L320 170L306 150z" fill="#fff"/><path d="M60 200L80 230L66 228L60 244L50 226z" fill="#fff"/>`
+      + `<path d="M0 360Q200 300 420 330T760 380T1200 420V640H0z" fill="#6fa64e"/><path d="M300 380Q600 400 800 450T1200 470V640H300z" fill="#9ccc65"/><path d="M640 470Q900 470 1200 500V640H640z" fill="#d4e38a"/>`
+      + `<g stroke="#c9b45a" stroke-width="3" opacity=".7">${Array.from({ length: 10 }, (_, i) => `<path d="M${700 + i * 50} 520l20 100"/>`).join('')}</g>`
+      + [[60, 380], [120, 400], [220, 390], [380, 400], [460, 420]].map(([x, y]) => K.conifer({ x, y, s: 0.55, shadow: false })).join('')
+      + `<ellipse cx="300" cy="276" rx="44" ry="14" fill="#4fc3f7" stroke="#b3e5fc" stroke-width="3"/>`
+      + `<path d="M300 286Q320 340 420 370T560 380T700 460T900 540T1200 570" stroke="#4fa8e0" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M300 286Q320 340 420 370T560 380T700 460T900 540T1200 570" stroke="#b3e5fc" stroke-width="4" fill="none" stroke-dasharray="18 20"><animate attributeName="stroke-dashoffset" values="76;0" dur="2s" repeatCount="indefinite"/></path>`
+      + `<path d="M760 640Q960 590 1200 600V640z" fill="#2e86c9"/><path d="M820 630Q980 600 1200 610" stroke="#b3e5fc" stroke-width="4" fill="none" stroke-dasharray="24 20"><animate attributeName="stroke-dashoffset" values="88;0" dur="2s" repeatCount="indefinite"/></path>`
+      + `<g transform="translate(1020 470)"><rect x="-30" y="-40" width="60" height="40" fill="#fff3e0"/><path d="M-38 -38L0 -64L38 -38z" fill="#c0503a"/></g><g transform="translate(1110 480)"><rect x="-22" y="-30" width="44" height="30" fill="#fff3e0"/><path d="M-28 -28L0 -48L28 -28z" fill="#c0503a"/></g>`),
+    pts: { 'Vysoké Tatry': [16, 6], 'Pleso': [25, 38], 'Rieka': [47, 54], 'Podunajská nížina': [74, 72], 'Dunaj': [90, 92] },
+  },
+
+  /* ===== Svetové strany ===== */
+  'svetove-strany': {
+    svg: svg(sky('#a8d8f5', '#eef8fe', 'ss0') + `<path d="M0 470Q600 420 1200 470V640H0z" fill="#9ccc65"/><path d="M0 520Q600 490 1200 520V640H0z" fill="#8bc34a"/>`
+      + `<path d="M80 470Q600 -60 1120 470" stroke="#ffca28" stroke-width="4" fill="none" stroke-dasharray="10 12"/>`
+      + `<g><animateMotion path="M80 470Q600 -60 1120 470" dur="12s" repeatCount="indefinite"/>${K.sun({ s: 0.6 })}</g>`
+      + `<path d="M600 560V420" stroke="#6d4c41" stroke-width="10" stroke-linecap="round"/><ellipse cx="600" cy="562" rx="40" ry="8" fill="#000" opacity=".1"/>`
+      + `<path d="M600 562L900 600" stroke="#33691e" stroke-width="10" stroke-linecap="round" opacity=".45"><animate attributeName="d" values="M600 562L940 590;M600 562L620 610;M600 562L260 590" dur="12s" repeatCount="indefinite"/></path>`
+      + K.tree({ x: 120, y: 500, s: 0.9 }) + K.conifer({ x: 1080, y: 500, s: 1 }) + K.bush({ x: 300, y: 520, s: 0.8 })
+      + T(990, 200, `<circle r="92" fill="#fff" stroke="#546e7a" stroke-width="10"/><g stroke="#b0bec5" stroke-width="3">${Array.from({ length: 8 }, (_, i) => `<path d="M0 -82v14" transform="rotate(${i * 45})"/>`).join('')}</g>` + rot(`<path d="M0 -70L14 0H-14z" fill="#e53935"/><path d="M0 70L14 0H-14z" fill="#90a4ae"/><circle r="8" fill="#37474f"/>`, 0, 0, [-10, 10, -10], 3))
+      + T(200, 120, panel(-120, -90, 240, 180, '#fffaf0', '#d7c5a8', 14) + `<path d="M-90 40Q-40 -20 20 20T100 -10" stroke="#7cc3ea" stroke-width="8" fill="none"/>${forest([[-50, -20], [-20, -30]])}<path d="M70 -60V50" stroke="#c62828" stroke-width="5"/><path d="M70 -70l-14 24h28z" fill="#c62828"/>`)),
+    pts: { 'Východ': [7, 66], 'Juh': [50, 8], 'Západ': [93, 66], 'Tieň': [50, 95], 'Kompas': [83, 49], 'Sever na mape': [17, 34] },
+  },
+
+  /* ===== Pomer a mierka ===== */
+  'pomer-mierka': {
+    svg: svg(sky('#eef3e6', '#e1ead3', 'pm0') + T(80, 0, paperMap('pm1'))
+      + `<path d="M380 30Q340 200 380 330T360 630" stroke="#7cc3ea" stroke-width="26" fill="none"/><path d="M380 30Q340 200 380 330T360 630" stroke="#b3e1f7" stroke-width="5" fill="none" stroke-dasharray="20 16"><animate attributeName="stroke-dashoffset" values="72;0" dur="2s" repeatCount="indefinite"/></path><path d="M346 300h70" stroke="#8d6e63" stroke-width="16"/>`
+      + `<path d="M760 140L830 260H690z" fill="#a1887f"/><path d="M830 170L900 290H760z" fill="#8d6e63"/><path d="M760 140L780 174L760 170L744 180z" fill="#fff"/>` + forest([[560, 470], [600, 450], [640, 480], [880, 440], [920, 470]])
+      + `<path d="M200 400Q300 380 380 300Q520 240 620 260Q720 270 800 200" stroke="#e53935" stroke-width="7" fill="none" stroke-dasharray="16 12" stroke-linecap="round"/><circle r="14" fill="#e53935" stroke="#fff" stroke-width="4"><animateMotion path="M200 400Q300 380 380 300Q520 240 620 260Q720 270 800 200" dur="6s" repeatCount="indefinite"/></circle>`
+      + `<g transform="translate(200 400)"><path d="M0 0v-50" stroke="#37474f" stroke-width="4"/><path d="M0 -50h36l-8 10l8 10h-36z" fill="#43a047"/></g><g transform="translate(800 214)"><rect x="-26" y="-30" width="52" height="30" fill="#a1785a"/><path d="M-34 -28L0 -54L34 -28z" fill="#6d4c41"/><rect x="-6" y="-18" width="12" height="18" fill="#4e342e"/></g><g transform="translate(836 200)"><path d="M0 0v-50" stroke="#37474f" stroke-width="4"/><path d="M0 -50h36l-8 10l8 10h-36z" fill="#e53935"/></g>`
+      + `<path d="M180 540H420" stroke="#37474f" stroke-width="14"/><path d="M180 540H240M300 540H360" stroke="#fff" stroke-width="8"/><g stroke="#37474f" stroke-width="4">${[180, 240, 300, 360, 420].map(x => `<path d="M${x} 528v24"/>`).join('')}</g>`
+      + T(1090, 300, `<rect x="-60" y="-120" width="120" height="240" rx="12" fill="#fff" stroke="#d7c5a8" stroke-width="3"/><path d="M-30 -80h60M0 -100v40" stroke="#90a4ae" stroke-width="0"/>` + num('1', -40, -90, 16, 30, '#37474f', 5) + `<circle cx="0" cy="-66" r="4" fill="#37474f"/><circle cx="0" cy="-82" r="4" fill="#37474f"/>` + num('5', 14, -90, 16, 30, '#37474f', 5) + `<path d="M-30 -30h60" stroke="#cfd8dc" stroke-width="4"/><path d="M-36 0V20M36 0V100" stroke="#e53935" stroke-width="10" stroke-linecap="round"/>`)),
+    pts: { 'Štart': [17, 70], 'Cieľ': [67, 22], 'Grafická mierka': [25, 91], 'Rieka': [30, 15] },
+  },
+};

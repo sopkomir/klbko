@@ -25,7 +25,7 @@ const SHAPE = {
 const errs = [];
 const topics = [];
 // prerobené scény z knižnice kresieb
-const NOVE = (await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default;
+const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default };
 for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort()) {
   const list = (await import(pathToFileURL(path.join(dir, f)).href)).default;
   for (const t of list) {
