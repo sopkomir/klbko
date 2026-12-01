@@ -742,11 +742,11 @@ function paintAll(){paintBrief();paintRail();paintLevels();paintCanvas();paintGu
 
 /* ---------- tabuľa ---------- */
 /* ---------- anonymné štatistiky (len súčty, bez cookies a bez ukladania do prehliadača) ---------- */
-const STAT={q:[],seen:new Set(),rated:new Set(),live:false};
+const STAT={q:[],seen:new Set(),rated:new Set(),live:false,tm:0};
 function statTid(){const t=S.topic;if(!t)return'';if(t.lib&&t.id)return t.id;return TOPICS[S.key]?'ukazka':'vlastna'}
-function track(ev,extra='',once=false){try{const k=ev+'|'+statTid()+'|'+extra;if(once){if(STAT.seen.has(k))return;STAT.seen.add(k)}STAT.q.push([ev,statTid(),extra]);if(STAT.q.length>=60)statFlush()}catch(e){}}
+function track(ev,extra='',once=false){try{const k=ev+'|'+statTid()+'|'+extra;if(once){if(STAT.seen.has(k))return;STAT.seen.add(k)}STAT.q.push([ev,statTid(),extra]);if(STAT.q.length>=60)statFlush();else if(!STAT.tm)STAT.tm=setTimeout(statFlush,8000)}catch(e){}}
 function lessonUsed(how){track(how);track('lesson','',true)}
-function statFlush(){if(!STAT.q.length)return;const body=JSON.stringify({e:STAT.q.splice(0)});try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/stat',new Blob([body],{type:'application/json'})))return}catch(e){}try{fetch('/api/stat',{method:'POST',body,keepalive:true,headers:{'content-type':'application/json'}})}catch(e){}}
+function statFlush(){clearTimeout(STAT.tm);STAT.tm=0;if(!STAT.q.length)return;const body=JSON.stringify({e:STAT.q.splice(0)});try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/stat',new Blob([body],{type:'application/json'})))return}catch(e){}try{fetch('/api/stat',{method:'POST',body,keepalive:true,headers:{'content-type':'application/json'}})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')statFlush()});addEventListener('pagehide',statFlush);
 // Po hodine sa jedným ťuknutím opýtame, či téma pomohla (raz za tému, dobrovoľne).
 function askRate(){if(document.body.classList.contains('student')||!S.topic)return;const id=statTid()+'|'+S.topic.title;if(STAT.rated.has(id))return;STAT.rated.add(id);
