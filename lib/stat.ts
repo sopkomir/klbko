@@ -4,23 +4,26 @@
 // Úložisko je Vercel Blob. V bezplatnom pláne Hobby je len 2 000 zápisov (advanced operations) za mesiac
 // a po prekročení sa celé úložisko na 30 dní zastaví (aj uložené prípravy a hlásenia). Preto:
 //  - prehliadač pošle udalosti naraz, raz za návštevu,
-//  - server ich v pamäti zbiera až 90 sekúnd a zapíše jedným súborom stat/ev/<deň>/<čas>.json,
-//  - súhrn stat/sum.json sa prepočíta najviac raz za 6 hodín (stránka štatistík je v cache),
-//  - za mesiac sa zapíše najviac STAT_BUDGET súborov (predvolene 900), potom sa udalosti len zahodia.
+//  - server ich v pamäti zbiera 15 sekúnd a potom ich pripočíta priamo do súhrnu stat/sum.json
+//    (prečítanie bez cache, zápis len ak sa súhrn medzitým nezmenil, inak znova),
+//  - za mesiac sa súhrn zapíše najviac STAT_BUDGET-krát (predvolene 900), potom sa udalosti len zahodia.
+// Čítanie súhrnu pre stránku je obyčajné čítanie (cez CDN), zápis nestojí.
 import { after } from 'next/server';
-import { del, head, list, put } from '@vercel/blob';
-import { hasStore, load, save } from './store';
+import { unstable_cache } from 'next/cache';
+import { BlobPreconditionFailedError, del, get, list, put } from '@vercel/blob';
+import { hasStore } from './store';
 import { libById } from './temy';
 
 export const EVENTS = ['open', 'form', 'lesson', 'board', 'print', 'game', 'qr', 'sim', 'save', 'view', 'voice', 'up', 'down'] as const;
 type Ev = typeof EVENTS[number];
 export const FORM_IDS = ['scene', 'sim', 'pics', 'mind', 'timeline', 'venn', 'ttable', 'fish', 'cycle', 'tree', 'cards', 'quiz', 'vvn'];
 const BUDGET = Number(process.env.STAT_BUDGET || 900);
-const FLUSH_MS = 90_000;
+const FLUSH_MS = 15_000;
+const SUM = 'stat/sum.json';
 
 type Counts = Record<string, number>;
 export type Sum = {
-  since: string; updated: string; files: number; month: Record<string, number>;
+  since: string; updated: string; files: number; month: Record<string, number>; migrated?: boolean;
   t: Counts;                                  // celkové počty podľa udalosti
   days: Record<string, Counts>;               // deň → lesson, open, view
   topics: Record<string, Counts>;             // id témy → udalosti
@@ -31,10 +34,34 @@ const empty = (): Sum => ({ since: '2026-12-01', updated: '', files: 0, month: {
 const add = (o: Counts, k: string, n = 1) => { o[k] = (o[k] || 0) + n; };
 const day = () => new Date().toISOString().slice(0, 10);
 
+/* ---------- úložisko súhrnu ---------- */
+type Access = 'public' | 'private';
+let access: Access | null = null; // úložisko je buď verejné, alebo súkromné; zistí sa pri prvom čítaní
+async function readSum(fresh: boolean): Promise<{ s: Sum | null; etag: string | null }> {
+  for (const a of (access ? [access] : ['public', 'private']) as Access[]) {
+    try {
+      const r = await get(SUM, { access: a, useCache: !fresh });
+      access = a;
+      if (r && r.statusCode === 200 && r.stream) return { s: (await new Response(r.stream).json()) as Sum, etag: r.blob.etag };
+      return { s: null, etag: null };
+    } catch { /* druhý typ úložiska */ }
+  }
+  return { s: null, etag: null };
+}
+async function writeSum(s: Sum, etag: string | null) {
+  const o = { addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60, ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }) };
+  const body = JSON.stringify(s);
+  const order: Access[] = access === 'private' ? ['private', 'public'] : ['public', 'private'];
+  for (const [i, a] of order.entries()) {
+    try { await put(SUM, body, { ...o, access: a }); access = a; return; }
+    catch (e) { if (i === 1 || e instanceof BlobPreconditionFailedError || /exist/i.test(String((e as Error)?.message))) throw e; }
+  }
+}
+
 /* ---------- príjem udalostí ---------- */
 // pending: kľúč "udalosť|téma|extra" → počet, zapíše sa naraz
 let pending: Counts = {};
-let pendingN = 0, timer = false, lastBudget = { at: 0, month: '', used: 0 };
+let pendingN = 0, timer = false;
 const ipHits = new Map<string, { at: number; n: number }>();
 
 /** Overí a zapamätá dávku udalostí z prehliadača. Vráti počet prijatých udalostí. */
@@ -63,37 +90,42 @@ export function record(batch: unknown, ip: string): number {
   return n;
 }
 
-async function budgetLeft(): Promise<boolean> {
-  const m = day().slice(0, 7);
-  if (Date.now() - lastBudget.at > 3_600_000 || lastBudget.month !== m) {
-    const s = (await load('stat/sum.json')) as Sum | null;
-    lastBudget = { at: Date.now(), month: m, used: s?.month?.[m] || 0 };
-  }
-  return lastBudget.used < BUDGET;
-}
-
-async function flush() {
+/** Pripočíta nazbierané udalosti do súhrnu. Pri súbežnom zápise z inej inštancie to skúsi znova. */
+export async function flush() {
   timer = false;
   if (!pendingN) return;
   const body = pending; pending = {}; pendingN = 0;
-  try {
-    if (!(await budgetLeft())) return;
-    lastBudget.used++;
-    const d = day();
-    await save(`stat/ev/${d}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify({ d, c: body }));
-  } catch (e) { console.error('stat flush', e); }
-}
-
-/* ---------- súhrn ---------- */
-// vytvorí zámok; ak už existuje, vyhodí chybu (úložisko môže byť verejné alebo súkromné)
-async function lockPut() {
-  const o = { addRandomSuffix: false, allowOverwrite: false, contentType: 'text/plain' };
-  try { await put('stat/lock.json', String(Date.now()), { ...o, access: 'public' }); }
-  catch (e) {
-    if (/exist/i.test(String((e as Error)?.message))) throw e;
-    await put('stat/lock.json', String(Date.now()), { ...o, access: 'private' });
+  const d = day(), m = d.slice(0, 7);
+  for (let i = 0; i < 4; i++) {
+    try {
+      const { s: cur, etag } = await readSum(true);
+      const s = cur || empty();
+      if ((s.month[m] || 0) >= BUDGET) return; // mesačný strop zápisov
+      if (!s.migrated) await migrate(s);
+      merge(s, d, body); s.files++; add(s.month, m); s.updated = new Date().toISOString();
+      const keep = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
+      for (const k of Object.keys(s.days)) if (k < keep) delete s.days[k];
+      await writeSum(s, etag);
+      return;
+    } catch (e) {
+      if (!(e instanceof BlobPreconditionFailedError) && !/exist/i.test(String((e as Error)?.message))) { console.error('stat flush', e); return; }
+      await new Promise(r => setTimeout(r, 300 + Math.random() * 700));
+    }
   }
 }
+
+// Prvá verzia (1. 12. ráno) zapisovala udalosti do samostatných súborov stat/ev/…; pripočítame ich raz.
+async function migrate(s: Sum) {
+  s.migrated = true;
+  try {
+    const r = await list({ prefix: 'stat/ev/', limit: 1000 });
+    for (const b of r.blobs) {
+      try { const g = await get(b.pathname, { access: access || 'public', useCache: false }); const x = g?.stream ? (await new Response(g.stream).json()) as { d: string; c: Counts } : null; if (x?.c) { merge(s, x.d || day(), x.c); s.files++; } } catch { /* poškodený súbor */ }
+    }
+    if (r.blobs.length) await del(r.blobs.map(b => b.url));
+  } catch (e) { console.error('stat migrate', e); }
+}
+
 function merge(s: Sum, d: string, c: Counts) {
   for (const [k, n] of Object.entries(c)) {
     const [ev, tp, x] = k.split('|');
@@ -106,49 +138,15 @@ function merge(s: Sum, d: string, c: Counts) {
   }
 }
 
-/** Prečíta súhrn a pripočíta doň nové súbory udalostí. Volá sa zriedka (stránka je v cache). */
-export async function summary(): Promise<Sum> {
+/** Súhrn pre stránku a API: len čítanie, nič nezapisuje. Spoločná cache na 15 minút šetrí čítania. */
+export const summary = unstable_cache(readSummary, ['klbko-stat-sum'], { revalidate: 900 });
+async function readSummary(): Promise<Sum> {
   if (!hasStore()) {
     // len na vývoj: ukážkový súhrn zo súboru (STAT_DEMO=cesta), v produkcii sa nepoužije
     if (process.env.NODE_ENV !== 'production' && process.env.STAT_DEMO) { try { return JSON.parse((await import('node:fs')).readFileSync(process.env.STAT_DEMO, 'utf8')); } catch { /* bez ukážky */ } }
     return empty();
   }
-  const s = ((await load('stat/sum.json')) as Sum | null) || empty();
-  try {
-    // najprv zistíme, či pribudli udalosti (jedna operácia list); bez nich sa nič nezapisuje
-    const first = await list({ prefix: 'stat/ev/', limit: 1000 });
-    if (!first.blobs.length) return s;
-    // zámok proti dvom súčasným prepočtom: súbor s rovnakým menom sa nedá vytvoriť dvakrát
-    try { await lockPut(); }
-    catch {
-      const l = await head('stat/lock.json').catch(() => null);
-      if (l && Date.now() - new Date(l.uploadedAt).getTime() < 300_000) return s;
-      await del('stat/lock.json').catch(() => {});
-      return s;
-    }
-    const done: string[] = [];
-    let cursor: string | undefined, r = first;
-    for (;;) {
-      for (const b of r.blobs) {
-        const x = (await load(b.pathname)) as { d: string; c: Counts } | null;
-        if (x?.c) { merge(s, x.d || b.pathname.slice(8, 18), x.c); s.files++; add(s.month, (x.d || '').slice(0, 7)); }
-        done.push(b.url);
-      }
-      cursor = r.hasMore ? r.cursor : undefined;
-      if (!cursor || done.length >= 3000) break;
-      r = await list({ prefix: 'stat/ev/', cursor, limit: 1000 });
-    }
-    if (done.length) {
-      // staré dni držíme len 400 dní
-      const keep = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
-      for (const d of Object.keys(s.days)) if (d < keep) delete s.days[d];
-      s.updated = new Date().toISOString();
-      await save('stat/sum.json', JSON.stringify(s));
-      for (let i = 0; i < done.length; i += 500) await del(done.slice(i, i + 500));
-    }
-    await del('stat/lock.json').catch(() => {});
-  } catch (e) { console.error('stat summary', e); }
-  return s;
+  try { return (await readSum(false)).s || empty(); } catch { return empty(); }
 }
 
 /** Verejná podoba štatistík: bez identifikátorov zdieľaných príprav. */

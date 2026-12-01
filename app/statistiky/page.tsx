@@ -1,7 +1,7 @@
 import { publicView, summary } from '@/lib/stat';
 
-// Verejné štatistiky používania. Stránka sa prepočíta najviac raz za 6 hodín (šetrí zápisy do úložiska).
-export const revalidate = 21600;
+// Verejné štatistiky používania. Stránka sa obnovuje najviac raz za 15 minút.
+export const revalidate = 900;
 export const metadata = {
   title: 'Klbko v číslach',
   description: 'Koľko hodín sa už učilo s Klbkom, ktoré témy učitelia používajú najviac a ako ich hodnotia. Anonymné súčty, bez cookies.',
@@ -75,7 +75,7 @@ export default async function Statistiky() {
     <main className="nv st">
       <header className="nv-top"><a href="/" className="btn">← Späť do Klbka</a></header>
       <h1>Klbko v číslach</h1>
-      <p className="nv-lead">Koľko sa Klbko naozaj používa na hodinách. Merané od {new Date(v.since).toLocaleDateString('sk-SK')}{v.updated ? `, naposledy prepočítané ${dfmt(v.updated)}` : ''}. Čísla sa obnovujú niekoľkokrát denne.</p>
+      <p className="nv-lead">Koľko sa Klbko naozaj používa na hodinách. Merané od {new Date(v.since).toLocaleDateString('sk-SK')}{v.updated ? `, naposledy prepočítané ${dfmt(v.updated)}` : ''}. Čísla sa obnovujú každých 15 minút.</p>
 
       <section className="st-tiles">
         {tiles.map(([n, l, d]) => <div key={l}><b>{n}</b><span>{l}</span><small>{d}</small></div>)}
