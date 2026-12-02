@@ -665,3 +665,19 @@ body.student #libBtn,body.student #saveBtn,body.student .topnav{display:none}
 .rate{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 34px rgba(22,33,77,.2);padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);font-size:15px}
 .rate b{font-weight:600}.rate .btn{min-height:40px}
 @media (max-width:720px){.st-ax{font-size:28px}}
+/* zvuky pri popiskách a obrázkoch */
+.tgrow{display:flex;flex-wrap:wrap;gap:4px 18px}
+.sndbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.sndbar .btn svg{width:18px;height:18px}
+.sndbar .btn[aria-pressed="true"]{background:var(--accent,#b0124f);color:#fff;border-color:transparent}
+.pic.has-snd{position:relative}
+.pin.has-snd::after,.pic.has-snd::after,.med.has-snd::after,.n.has-snd::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#16214d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='white'/%3E%3Cpath d='M16 9a4 4 0 0 1 0 6'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 2px #fff}
+.pin.has-snd::after{right:-7px;top:-7px}
+.pic.has-snd::after,.med.has-snd::after{right:6px;top:6px}
+.n.has-snd::after{right:-6px;top:-6px;width:18px;height:18px;background-size:12px}
+.strip .n.has-snd::after{right:8px;top:8px}
+.playing{animation:sndpulse .45s ease-in-out infinite alternate}
+@keyframes sndpulse{to{box-shadow:0 0 0 6px color-mix(in srgb,var(--c,#e5376b) 55%,transparent),0 3px 12px rgba(10,20,50,.3)}}
+@media (prefers-reduced-motion:reduce){.playing{animation:none;outline:3px solid var(--c,#e5376b)}}
+.sheet .has-snd::after,.sheet .sndbar{display:none}
+@media (max-width:640px){.pin.has-snd::after{right:-4px;top:-10px;width:16px;height:16px;background-size:11px}}

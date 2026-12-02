@@ -1,0 +1,5 @@
+Nahrávky tónov hudobných nástrojov v tomto priečinku pochádzajú zo sady MusyngKite
+z projektu midi-js-soundfonts (Benjamin Gleitzman, https://github.com/gleitz/midi-js-soundfonts).
+Licencia: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
+Súbory sú nezmenené, názov súboru = nástroj-tón.mp3. Aplikácia z nich počas prehrávania
+dopočítava ďalšie výšky tónov. Zvuky prírody, sirén a bicích nástrojov skladá prehliadač (Web Audio).

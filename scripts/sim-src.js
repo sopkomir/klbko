@@ -236,12 +236,85 @@ SIM.tien={p:[{k:'t',n:'Čas dňa',s:'',u:'',min:6,max:18,step:1,v:9,fmt:x=>x+':0
   s+=dir?`<path d="M320 284L${(320+dir*L).toFixed(1)} 284" stroke="#3e5f2a" stroke-width="16" stroke-linecap="round" opacity=".75"/>`:`<ellipse cx="320" cy="288" rx="22" ry="7" fill="#3e5f2a" opacity=".75"/>`;
   s+=`<g transform="translate(320 280)"><rect x="-6" y="-90" width="12" height="90" fill="#8d6e63"/><circle cy="-110" r="34" fill="#43a047"/></g>`+tx(40,330,'východ',{fs:14})+tx(600,330,'západ',{a:'end',fs:14})+tx(320,350,'juh je pred nami',{a:'middle',fs:12,fw:500,c:'#33691e'});
   return s}};
+/* --- Klavír a tóny (stupnica, notový zápis) --- */
+const CLEF='M434 -2Q464 103 464 170Q464 223 427 257Q390 291 337 291Q287 291 250 262Q213 232 213 190Q213 160 234 134Q254 107 284 107Q313 107 332 128Q350 150 350 178Q350 240 280 240Q298 268 338 268Q353 268 368 264Q384 259 401 248Q418 237 428 214Q439 190 439 157Q439 136 411 6Q389 12 356 12Q259 12 190 -60Q120 -132 120 -232Q120 -267 132 -303Q143 -339 158 -366Q172 -394 200 -428Q229 -463 248 -484Q268 -504 303 -539Q280 -621 280 -689Q280 -779 313 -840Q346 -900 379 -900Q389 -900 402 -887Q414 -874 426 -851Q438 -828 446 -790Q455 -753 455 -710Q455 -551 342 -447L368 -329Q384 -332 397 -332Q458 -332 500 -282Q542 -233 542 -162Q542 -44 434 -2ZM426 -746Q426 -801 394 -801Q358 -801 333 -748Q308 -695 308 -630Q308 -588 321 -557Q359 -580 392 -640Q426 -699 426 -746ZM498 -128Q498 -183 466 -216Q434 -249 383 -249L428 -23Q498 -52 498 -128ZM407 -17 361 -247Q334 -241 312 -214Q289 -187 289 -158Q289 -143 295 -128Q301 -114 310 -104Q318 -94 327 -86Q336 -78 342 -74Q348 -71 348 -71L340 -66Q307 -75 278 -106Q248 -137 248 -184Q248 -231 278 -270Q307 -310 343 -323L325 -430Q168 -299 168 -177Q168 -104 223 -55Q278 -6 348 -6Q365 -6 407 -17Z';
+const KEYS=[[60,'c1','do'],[62,'d1','re'],[64,'e1','mi'],[65,'f1','fa'],[67,'g1','sol'],[69,'a1','la'],[71,'h1','si'],[72,'c2','do']];
+const BKEYS=[[61,'cis1',0],[63,'dis1',1],[66,'fis1',3],[68,'gis1',4],[70,'ais1',5]];
+const keyName=m=>{const w=KEYS.find(k=>k[0]===m),b=BKEYS.find(k=>k[0]===m);return w?w[1]+' ('+w[2]+')':b?b[1]:''};
+SIM.klavir={p:[{k:'i',n:'Nástroj',opts:[['klavír','klavir'],['xylofón','xylofon'],['zvonkohra','zvonkohra'],['zobcová flauta','zobcova'],['husle','husle'],['gitara','gitara']],v:0},{k:'l',n:'Popisky klávesov',opts:[['do, re, mi',0],['c, d, e',1],['bez popisiek',2]],v:0}],
+ init:st=>{st.seq=[];st.hi=null},
+ hit(st,v,m){sndNote(v.i,m,0,.7,.85);st.hi=m;st.seq.push(m);if(st.seq.length>16)st.seq.shift()},
+ play(st,v,notes,bpm=110){sndStop();const b=60/bpm;sndMelody(v.i,notes.map(m=>[m,1]),bpm);notes.forEach((m,i)=>setTimeout(()=>{if(!st._alive?.())return;st.hi=m;st._p?.()},(i*b+.05)*1000));setTimeout(()=>{st.hi=null;st._p?.()},(notes.length*b+.2)*1000)},
+ act:[['▶ Prehrať, čo som zahral',(st,v)=>{if(st.seq.length)SIM.klavir.play(st,v,st.seq.slice())}],['Stupnica C dur',(st,v)=>{st.seq=KEYS.map(k=>k[0]);SIM.klavir.play(st,v,st.seq)}],['Kukučka (sol – mi)',(st,v)=>{st.seq=[67,64,67,64];SIM.klavir.play(st,v,st.seq,80)}],['Vymazať',st=>{st.seq=[];st.hi=null}]],
+ press(v,st,t){const k=t.closest?.('[data-m]');if(!k)return false;SIM.klavir.hit(st,v,+k.dataset.m);return true},
+ out(v,st){const m=st.seq.at(-1);return[['Posledný tón',m?keyName(m):'–','ťuknite na kláves'],['Frekvencia',m?nf(hzOf(m),1)+' Hz':'–','vyšší tón = viac kmitov za sekundu'],['Zahrané tóny',nf(st.seq.length,0),'najviac 16, potom sa staré mažú']]},
+ draw(v,st){let s=`<rect width="640" height="360" fill="#fbfdff"/>`;const Y=i=>100-i*6,X0=92;
+  for(let j=0;j<5;j++)s+=`<path d="M20 ${88-j*12}H620" stroke="#55608a" stroke-width="1.4"/>`;
+  s+=`<path d="${CLEF}" transform="translate(16 83) scale(.074)" fill="#16214d"/>`;
+  st.seq.forEach((m,i)=>{const w=KEYS.findIndex(k=>k[0]===m),b=BKEYS.find(k=>k[0]===m),idx=w>=0?w:b[2],x=X0+i*32,y=Y(idx),on=i===st.seq.length-1;
+   if(idx===0)s+=`<path d="M${x-13} ${Y(0)}h26" stroke="#55608a" stroke-width="1.4"/>`;
+   s+=`<ellipse cx="${x}" cy="${y}" rx="7.500" ry="5.600" transform="rotate(-20 ${x} ${y})" fill="${on?'#e5376b':'#16214d'}"/>${idx>=6?`<path d="M${x-6.600} ${y+1}v36"`:`<path d="M${x+6.600} ${y-1}v-36"`} stroke="${on?'#e5376b':'#16214d'}" stroke-width="1.6"/>`;
+   if(b)s+=tx(x-16,y+5,'♯',{fs:15,c:on?'#e5376b':'#16214d'})});
+  if(!st.seq.length)s+=tx(330,60,'Tu sa zapíšu tóny, ktoré zahráte.',{a:'middle',fs:14,fw:500,c:'#55608a'});
+  const kw=75,x0=20,y0=150,h=190;
+  KEYS.forEach(([m,a,b],i)=>{const on=st.hi===m;s+=`<g data-m="${m}" style="cursor:pointer"><rect x="${x0+i*kw}" y="${y0}" width="${kw-3}" height="${h}" rx="6" fill="${on?'#ffe1ea':'#fff'}" stroke="#16214d" stroke-width="2"/>`+(v.l<2?tx(x0+i*kw+kw/2-1.5,y0+h-16,v.l===0?b:a,{a:'middle',fs:17,fw:700,c:on?'#b0124f':'#16214d'}):'')+'</g>'});
+  BKEYS.forEach(([m,a,i])=>{const on=st.hi===m,x=x0+(i+1)*kw-24;s+=`<g data-m="${m}" style="cursor:pointer"><rect x="${x}" y="${y0}" width="45" height="115" rx="5" fill="${on?'#e5376b':'#16214d'}"/>`+(v.l===1?tx(x+22.5,y0+100,a,{a:'middle',fs:11,fw:600,c:'#fff'}):'')+'</g>'});
+  return s}};
+/* --- Rytmus a takt (bicie nástroje) --- */
+const RROW=[['bubon','Bubon','#e5376b'],['drievka','Paličky','#f08a24'],['triangel','Triangel','#1f86e8'],['tlesk','Tlieskanie','#2f9a4e']];
+const tempoName=b=>b<66?'largo (veľmi pomaly)':b<76?'adagio (pomaly)':b<108?'andante (krokom)':b<120?'moderato (mierne)':'allegro (rýchlo)';
+SIM.rytmus={p:[{k:'m',n:'Takt',opts:[['2/4',2],['3/4',3],['4/4',4]],v:2,reset:true},{k:'b',n:'Tempo',s:'',u:'dôb za minútu',min:50,max:160,step:2,v:96},{k:'d',n:'Dynamika (sila)',opts:[['piano – potichu',.35],['mezzoforte – stredne',.7],['forte – nahlas',1]],v:1}],
+ init:(st,v)=>{const bar=(v?.m||4)*2;st.g=RROW.map(()=>Array(16).fill(0));st.g[0][0]=st.g[0][bar]=1;for(let i=0;i<bar*2;i+=2)st.g[1][i]=1;st.on=false;st.pos=-1},
+ cols:v=>v.m*4,
+ start(st,v){const c=sndCtx();if(!c)return;st.on=true;st.pos=-1;let step=0,next=c.currentTime+.08;const id=++SIM.rytmus.run;
+  const tick=()=>{if(id!==SIM.rytmus.run||!st.on||!st._alive?.()){st.on=false;return}const vv=st._v||v,N=SIM.rytmus.cols(vv),dt=60/vv.b/2;
+   while(next<c.currentTime+.12){const k=step%N;RROW.forEach(([f],r)=>{if(st.g[r][k])DRUM[f](c,next,vv.d*(k%(vv.m*2)===0?1:.75))});const at=k;setTimeout(()=>{if(st.on){st.pos=at;st._p?.()}},Math.max(0,(next-c.currentTime)*1000));next+=dt;step++}
+   setTimeout(tick,25)};tick()},
+ run:0,
+ act:[['▶ Hrať / ■ zastaviť',(st,v)=>{if(st.on){st.on=false;st.pos=-1}else SIM.rytmus.start(st,v)}],['Vzor: pochod',(st,v)=>{st.g=RROW.map(()=>Array(16).fill(0));for(let i=0;i<16;i++){if(i%(v.m*2)===0)st.g[0][i]=1;if(i%2===0)st.g[1][i]=1}}],
+  ['Vzor: hra na telo',(st,v)=>{st.g=RROW.map(()=>Array(16).fill(0));for(let i=0;i<16;i+=2)st.g[3][i]=1;st.g[2][0]=1;st.g[2][v.m*4-2]=1;st.g[3][v.m*4-1]=1}],['Vymazať',st=>{st.g=RROW.map(()=>Array(16).fill(0))}]],
+ press(v,st,t){const k=t.closest?.('[data-c]');if(!k)return false;const [r,c]=k.dataset.c.split(',').map(Number);st.g[r][c]=st.g[r][c]?0:1;if(st.g[r][c]){const a=sndCtx();if(a)DRUM[RROW[r][0]](a,a.currentTime+.01,v.d)}return true},
+ out(v,st){st._v=v;return[['Takt',v.m_n,v.m===2?'1 ťažká a 1 ľahká doba (pochod, polka)':v.m===3?'1 ťažká a 2 ľahké doby (valčík)':'1 ťažká, 3 ľahšie doby'],['Tempo',nf(v.b,0)+' dôb za minútu',tempoName(v.b)],['Jedna doba trvá',nf(60/v.b,2)+' s','60 s : počet dôb za minútu']]},
+ draw(v,st){const N=SIM.rytmus.cols(v),L=120,W=(620-L)/N,top=60,rh=62;let s=`<rect width="640" height="360" fill="#fbfdff"/>`;
+  s+=tx(20,32,`Takt ${v.m_n} · ${nf(v.b,0)} dôb za minútu · ${v.d_n.split(' – ')[0]}`,{fs:15});
+  for(let k=0;k<N;k++){const x=L+k*W,beat=k%2===0,bar=k%(v.m*2)===0;s+=`<rect x="${x}" y="${top-6}" width="${W}" height="${rh*4+12}" fill="${st.pos===k?'#ffe9a8':bar?'#eef2fb':'transparent'}"/>`;
+   if(beat)s+=tx(x+W/2,top+rh*4+26,String(k/2%v.m+1),{a:'middle',fs:13,fw:700,c:bar?'#b0124f':'#55608a'});else s+=tx(x+W/2,top+rh*4+26,'a',{a:'middle',fs:11,fw:500,c:'#9aa3c0'});
+   if(bar&&k)s+=`<path d="M${x} ${top-10}V${top+rh*4+8}" stroke="#16214d" stroke-width="2.500"/>`}
+  RROW.forEach(([f,n,col],r)=>{const y=top+r*rh;s+=tx(20,y+rh/2+5,n,{fs:15});for(let k=0;k<N;k++){const x=L+k*W,on=st.g[r][k];
+   s+=`<g data-c="${r},${k}" style="cursor:pointer"><rect x="${x+3}" y="${y+6}" width="${W-6}" height="${rh-12}" rx="8" fill="${on?col:'#fff'}" stroke="${on?col:'#c4cfe3'}" stroke-width="2"/>${on?`<circle cx="${x+W/2}" cy="${y+rh/2}" r="${Math.min(9,W/4)}" fill="#fff" opacity=".85"/>`:''}</g>`}});
+  return s+tx(L,350,'ťuknite na políčko: zapne alebo vypne úder · čísla sú doby, „a“ je druhá polovica doby',{fs:12,fw:500,c:'#55608a'})}};
+/* --- Sluch: počuteľné tóny človeka a zvierat --- */
+const fOf=k=>20*1000**(k/100);
+const EARS=[['človek (dieťa)',20,20000],['človek (dospelý, 50 rokov)',20,12000],['pes',67,45000],['mačka',48,85000],['netopier',2000,110000],['slon',16,12000],['delfín',75,150000]];
+SIM.sluch={p:[{k:'k',n:'Frekvencia tónu',s:'f',u:'Hz',min:0,max:100,step:1,v:50,fmt:k=>nf(Math.round(fOf(k)),0)+' Hz'},{k:'A',n:'Hlasitosť',s:'',u:'',min:.02,max:.2,step:.02,v:.08,fmt:a=>a<.09?'potichu':a<.15?'stredne':'nahlas'}],
+ act:[['▶ Prehrať tón (2 s)',(st,v)=>{const c=sndCtx();if(!c)return;sndStop();sndTone(c,c.currentTime+.02,2,{f:fOf(v.k),vol:v.A,a:.15,r:.3})}],['■ Zastaviť',()=>sndStop()]],
+ out(v){const f=fOf(v.k),who=EARS.filter(e=>f>=e[1]&&f<=e[2]).map(e=>e[0].replace(/ \(.*/,''));return[['Frekvencia',nf(Math.round(f),0)+' Hz',f<1000?'nízky alebo stredný tón':f<5000?'vysoký tón':'veľmi vysoký tón'],['Druh zvuku',f<20?'infrazvuk':f>20000?'ultrazvuk':'počuteľný zvuk','človek počuje asi 20 Hz až 20 000 Hz'],['Kto ho počuje',[...new Set(who)].join(', ')||'nikto z grafu','podľa grafu (približné hranice)']]},
+ draw(v){const x0=200,x1=620,lx=f=>x0+(Math.log10(f)-1)/(Math.log10(200000)-1)*(x1-x0);let s=`<rect width="640" height="360" fill="#fbfdff"/>`;
+  s+=`<rect x="${x0}" y="20" width="${lx(20)-x0}" height="290" fill="#eef2fb"/><rect x="${lx(20000)}" y="20" width="${x1-lx(20000)}" height="290" fill="#fdf0f4"/>`+tx((x0+lx(20))/2,38,'infra',{a:'middle',fs:11,c:'#55608a'})+tx((lx(20000)+x1)/2,38,'ultrazvuk',{a:'middle',fs:12,c:'#b0124f'})+tx((lx(20)+lx(20000))/2,38,'počuteľný zvuk (pre človeka)',{a:'middle',fs:12,c:'#2f9a4e'});
+  [10,100,1000,10000,100000].forEach(f=>{s+=`<path d="M${lx(f)} 46V310" stroke="#dde4f2"/>`+tx(lx(f),328,f>=1000?nf(f/1000,0)+' kHz':f+' Hz',{a:'middle',fs:11,fw:500,c:'#55608a'})});
+  EARS.forEach(([n,a,b],i)=>{const y=60+i*36;s+=tx(20,y+17,n,{fs:13})+`<rect x="${lx(a)}" y="${y+4}" width="${lx(b)-lx(a)}" height="18" rx="9" fill="${['#e5376b','#f08a24','#8e5bd6','#1f86e8','#16214d','#7a5233','#1fa39a'][i]}" opacity=".85"/>`});
+  const X=lx(fOf(v.k));return s+`<path d="M${X} 46V312" stroke="#e53935" stroke-width="3"/><circle cx="${X}" cy="46" r="6" fill="#e53935"/>`+tx(320,350,'približné hranice sluchu; vysoké tóny nad 15 000 Hz niektoré reproduktory neprehrajú',{a:'middle',fs:11,fw:500,c:'#55608a'})}};
+/* --- Digitálny zvuk: vzorkovanie a bity --- */
+const VZ_NOTES=[60,64,67,72,76,72,67,64,60];
+function vzRender(rate,bits){const R=44100,dur=VZ_NOTES.length*.28+.4,n=Math.floor(R*dur),x=new Float32Array(n);
+ VZ_NOTES.forEach((m,j)=>{const f=hzOf(m),t0=Math.floor(j*.28*R);for(let i=0;i<R*.6&&t0+i<n;i++){const t=i/R,e=Math.exp(-t*5)*Math.min(1,i/80);x[t0+i]+=.32*e*(Math.sin(2*Math.PI*f*t)+.5*Math.sin(4*Math.PI*f*t)+.25*Math.sin(6*Math.PI*f*t))}});
+ if(rate<R||bits<16){const hold=R/rate,L=2**(bits-1);let v=0;for(let i=0;i<n;i++){if(i%hold<1||Math.floor(i/hold)!==Math.floor((i-1)/hold))v=Math.max(-L,Math.min(L-1,Math.round(x[i]*L)))/L;x[i]=v}}return x}
+SIM.vzorky={p:[{k:'r',n:'Vzorkovacia frekvencia (vzorky za sekundu)',opts:[['44 100 Hz (CD)',44100],['22 050 Hz',22050],['8 000 Hz (telefón)',8000],['4 000 Hz',4000],['2 000 Hz',2000]],v:0},{k:'b',n:'Bitová hĺbka',opts:[['16 bitov',16],['8 bitov',8],['4 bity',4],['2 bity',2]],v:0}],
+ act:[['▶ Prehrať melódiu v tejto kvalite',(st,v)=>{const c=sndCtx();if(!c)return;sndStop();const x=vzRender(v.r,v.b),b=c.createBuffer(1,x.length,44100);b.copyToChannel(x,0);const s=c.createBufferSource(),g=c.createGain();g.gain.value=.8;s.buffer=b;s.connect(g).connect(SND.out);s.start();sndKeep(s)}],
+  ['▶ Originál (44 100 Hz, 16 bitov)',()=>{const c=sndCtx();if(!c)return;sndStop();const x=vzRender(44100,16),b=c.createBuffer(1,x.length,44100);b.copyToChannel(x,0);const s=c.createBufferSource();s.buffer=b;s.connect(SND.out);s.start();sndKeep(s)}]],
+ out(v){const B=v.r*v.b/8*60;return[['Vzoriek za sekundu',nf(v.r,0),'koľkokrát za sekundu počítač zmeria zvuk'],['Úrovní hlasitosti',nf(2**v.b,0),`2 na ${v.b}, toľko rôznych hodnôt má jedna vzorka`],['Najvyšší zachytený tón',nf(v.r/2,0)+' Hz','polovica vzorkovacej frekvencie'],['Veľkosť 1 minúty (mono)',B>=1e6?nf(B/1e6,1)+' MB':nf(B/1e3,0)+' kB',`${nf(v.r,0)} · ${v.b} b : 8 · 60 s`]]},
+ draw(v){const x0=40,w=580,y0=170,A=110,T=.005,f=440,sig=t=>.62*Math.sin(2*Math.PI*f*t)+.28*Math.sin(2*Math.PI*3*f*t+.6),L=2**(v.b-1);let s=`<rect width="640" height="360" fill="#fbfdff"/><path d="M${x0} ${y0}H${x0+w}" stroke="#c4cfe3"/>`;
+  if(v.b<=4)for(let q=-L;q<L;q++)s+=`<path d="M${x0} ${y0-q/L*A}H${x0+w}" stroke="#eef2fb"/>`;
+  let d='';for(let i=0;i<=w;i+=2){const t=i/w*T;d+=(i?'L':'M')+(x0+i)+' '+(y0-sig(t)*A).toFixed(1)}s+=`<path d="${d}" fill="none" stroke="#9aa3c0" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const N=Math.round(v.r*T);let st='',pts='';for(let j=0;j<=N;j++){const t=j/v.r,X=x0+t/T*w,q=Math.max(-L,Math.min(L-1,Math.round(sig(t)*L)))/L,Y=y0-q*A,X2=Math.min(x0+w,x0+(t+1/v.r)/T*w);st+=(j?'L'+X.toFixed(1)+' '+Y.toFixed(1):'M'+X.toFixed(1)+' '+Y.toFixed(1))+'L'+X2.toFixed(1)+' '+Y.toFixed(1);if(N<=60)pts+=`<path d="M${X.toFixed(1)} ${y0}V${Y.toFixed(1)}" stroke="#1f86e8" stroke-width="1.200" opacity=".5"/><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="3.500" fill="#1f86e8"/>`}
+  s+=pts+`<path d="${st}" fill="none" stroke="#e5376b" stroke-width="2.500"/>`;
+  return s+tx(x0,34,'sivá čiarkovaná: skutočný zvuk · červená: čo si zapamätá počítač',{fs:13})+tx(x0,330,`výsek 5 milisekúnd tónu 440 Hz · ${N} vzoriek`+(v.b<=4?` · ${2**v.b} úrovní`:''),{fs:12,fw:500,c:'#55608a'})}};
 /* --- vykreslenie podoby Simulácia --- */
 function simForm(d,c){
  const E=SIM[d.type];if(!E)return el('p',{class:'warn'},'Táto simulácia v aplikácii zatiaľ nie je.');
  const lv=c.level,v={},st={},shown=new Set();let tc=0,playing=false,raf=0,prev=0;const t0=performance.now();
  const setOpt=(p,i)=>{v[p.k]=p.opts[i][1];v[p.k+'_i']=i;v[p.k+'_n']=p.opts[i][0]};
- const reset=()=>{for(const p of E.p){const s=d.set?.[p.k];if(p.opts)setOpt(p,s!=null?s:p.v);else v[p.k]=s!=null?s:p.v}for(const k of Object.keys(st))delete st[k];E.init?.(st);tc=E.clock?(d.set?.t??E.clock.v??0):0;shown.clear()};reset();
+ const reset=()=>{for(const p of E.p){const s=d.set?.[p.k];if(p.opts)setOpt(p,s!=null?s:p.v);else v[p.k]=s!=null?s:p.v}for(const k of Object.keys(st))delete st[k];E.init?.(st,v);st._p=()=>paint();st._alive=()=>root.isConnected;tc=E.clock?(d.set?.t??E.clock.v??0):0;shown.clear()};reset();
  const fig=el('div',{class:'simfig'}),outs=el('dl',{class:'simout'});
  const tNow=()=>E.clock?tc:(performance.now()-t0)/1000;
  const draw=()=>{fig.innerHTML=`<svg viewBox="0 0 640 360" role="img" aria-label="${(d.title||'Simulácia').replace(/[<>&"]/g,'')}">${E.draw(v,st,tNow())}</svg>`};
@@ -257,7 +330,7 @@ function simForm(d,c){
  }else{
   const ctl=el('div',{class:'simctl'});
   for(const p of E.p){let box;
-   if(p.opts){const seg=el('div',{class:'simseg',role:'group','aria-label':p.n},p.opts.map((o,i)=>el('button',{type:'button',onclick(){setOpt(p,i);if(p.reset)E.init?.(st);paint()}},o[0])));
+   if(p.opts){const seg=el('div',{class:'simseg',role:'group','aria-label':p.n},p.opts.map((o,i)=>el('button',{type:'button',onclick(){setOpt(p,i);if(p.reset)E.init?.(st,v);paint()}},o[0])));
     box=el('div',{class:'simp'},el('span',{class:'simlab'},p.n),seg);ctrls.push(()=>{seg.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v[p.k+'_i'])));box.hidden=p.show?!p.show(v):false})}
    else{const out=el('output',{}),inp=el('input',{type:'range',min:p.min,max:p.max,step:p.step,value:v[p.k],'aria-label':p.n,oninput(){v[p.k]=+inp.value;paint()}});
     box=el('div',{class:'simp'},el('label',{},el('span',{},p.n+(p.s?' '+p.s:'')),out),inp);
@@ -275,6 +348,7 @@ function simForm(d,c){
   if(E.act)ctl.append(el('div',{class:'simbtns'},E.act.map(([n,f])=>el('button',{type:'button',class:'btn',onclick(){f(st,v);paint();if(E.live||E.tick)go()}},n))));
   ctl.append(el('div',{class:'simbtns'},el('button',{type:'button',class:'linkbtn',onclick(){playing=false;if(playB)playB.textContent='Spustiť';reset();paint();go()}},'Pôvodné hodnoty')));
   if(E.click)fig.addEventListener('click',e=>{if(E.click(v,e.target))paint()});
+  if(E.press)fig.addEventListener('pointerdown',e=>{if(E.press(v,st,e.target)){e.preventDefault();paint()}});
   paint();root.append(el('div',{class:'simgrid'},fig,el('div',{class:'simside'},ctl,el('div',{class:'simres'},el('h4',{},'Výsledky'),outs))));
   if(E.live||E.tick)requestAnimationFrame(()=>go());
  }

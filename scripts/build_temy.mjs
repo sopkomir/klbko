@@ -8,7 +8,12 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const dir = path.join(root, 'scripts/temy');
 const svp = JSON.parse(fs.readFileSync(path.join(root, 'data/svp.json'), 'utf8')).rows;
 const ICONS = new Set('sun cloud rain drop snow river mountain plant factory people crown book cross castle sword cell bolt star map'.split(' '));
-const SIMS = new Set('ohm pohyb tlak hydro teplo zvuk hustota spotreba roztok reakcia dedicnost populacie obeh pasma linear pravd umernost bin tien'.split(' '));
+const SIMS = new Set('ohm pohyb tlak hydro teplo zvuk hustota spotreba roztok reakcia dedicnost populacie obeh pasma linear pravd umernost bin tien klavir rytmus sluch vzorky'.split(' '));
+// zvuky, ktoré pozná aplikácia (scripts/zvuk-src.js); ono:text prečíta citoslovce nahlas
+const SNDS = new Set(('klavir husle violoncelo kontrabas flauta zobcova hoboj klarinet fagot lesnyroh trubka pozauna tuba harfa gitara xylofon zvonkohra metalofon gajdy cimbal heligonka piscala fujara marimba '
+  + 'bubon maly triangel tlesk tamburina drievka tympany zvony vtak telefon more zvoncek '
+  + 'dazd burka kvapky potok vietor kukucka sova datel vcela cvrcek hasici sanitka policia auto motor budik hodiny zvoncekdvere kefka voda kroky lopta hojdacka mlyn piecka '
+  + 'vysoky nizky potichu nahlas pp ff cresc decresc pomaly rychlo kratky dlhy metronom cela polova stvrtova osminova pomlcka takt tlieskanie stupnica durakord molakord sopran bas').split(' '));
 const FORMS = ['sim', 'scene', 'pics', 'mind', 'timeline', 'venn', 'ttable', 'fish', 'cycle', 'tree', 'cards', 'quiz', 'vvn'];
 const KIND = { pojmy: 'mind', chrono: 'timeline', porovnanie: 'venn', pricina: 'fish', proces: 'cycle', hierarchia: 'tree' };
 const SHAPE = {
@@ -24,6 +29,8 @@ const SHAPE = {
 };
 const errs = [];
 const topics = [];
+// zvuky k už hotovým témam (id témy → { popiska: zvuk })
+const ZVUKY = (await import(pathToFileURL(path.join(dir, 'zvuky-tem.mjs')).href)).default;
 // prerobené scény z knižnice kresieb
 const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default };
 for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort()) {
@@ -64,6 +71,15 @@ for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort())
     for (const m of (t.forms?.scene?.svg ?? '').matchAll(/<animate\w*\b[^>]*>/g)) {
       const kt = /keyTimes="([^"]+)"/.exec(m[0]), vs = /values="([^"]+)"/.exec(m[0]);
       if (kt) { const k = kt[1].split(';').map(Number); if (!vs || vs[1].split(';').length !== k.length || k[0] !== 0 || k.at(-1) !== 1) errs.push(`${at}: chybné keyTimes v animácii`); }
+    }
+    if (ZVUKY[t.id]) t.snd = { ...ZVUKY[t.id], ...(t.snd || {}) };
+    if (t.snd) {
+      const labels = new Set();
+      JSON.stringify(t.forms, (k, v) => { if (k === 't' && typeof v === 'string') labels.add(v.toLowerCase()); return v; });
+      for (const [lab, id] of Object.entries(t.snd)) {
+        if (!SNDS.has(id) && !/^ono:.{1,60}$/.test(id)) errs.push(`${at}: neznámy zvuk ${id}`);
+        if (!labels.has(lab.toLowerCase())) errs.push(`${at}: zvuk pre neexistujúcu popisku ${lab}`);
+      }
     }
     if (topics.some(x => x.id === t.id)) errs.push(`${at}: duplicitné id`);
     topics.push(t);

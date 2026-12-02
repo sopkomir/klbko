@@ -26,6 +26,8 @@ const TOOLS: [string, string][] = [
   ['Tlač', 'Pracovný list s doplňovaním, kľúč riešení a metodický list pre vás. Uložíte ho aj ako PDF.'],
   ['Uložiť a Moje prípravy', 'Prípravu uložíte a dostanete odkaz, ktorým ju otvoríte aj na inom zariadení. Zoznam príprav je v tomto prehliadači. Uložená príprava ostáva na webe, kým ju v Mojich prípravách nezmažete. Potom prestanú fungovať aj odkazy a QR kódy pre žiakov. Poznámky o triede sa na web neukladajú, ostávajú len vo vašom prehliadači.'],
   ['Farby obrázka', 'Pri animácii zmeníte farby jedným klikom, napríklad pre lepší kontrast na projektore.'],
+  ['Zvuky', 'Pri témach s ikonou reproduktora ťuknite na popisku, obrázok alebo uzol a zaznie hudobný nástroj, zvuk z prírody alebo okolia. Tlačidlo „Vypočuť všetky po rade“ prehrá zvuky jeden za druhým. Zvuky sa dajú vypnúť prepínačom nad pomôckou. Nástroje sú nahrávky tónov zo sady MusyngKite (midi-js-soundfonts, licencia CC BY-SA 3.0), zvuky prírody a sirény sú zjednodušené napodobneniny.'],
+  ['Hudobné simulácie', 'Klaviatúra so zápisom do notovej osnovy, rytmický stroj s taktom, tempom a dynamikou, test sluchu a digitálny zvuk so vzorkovaním. Nájdete ich v podobe Simulácia pri hudobných témach a pri téme Ucho a sluch.'],
   ['Sprievodca hodinou', 'Téma za minútu, priebeh hodiny s vetami, ktoré môžete povedať, časté omyly žiakov a odpovede na ich otázky.'],
   ['Štandardy ŠVP', 'Výkonové a obsahové štandardy ŠVP 2023 aj 2015, ku ktorým téma patrí, s odkazom na stranu v dokumente.'],
 ];
