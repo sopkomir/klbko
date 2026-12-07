@@ -86,6 +86,21 @@ for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort())
   }
 }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+// Kvízy: správna odpoveď nesmie byť stále prvá. Možnosti sa premiešajú stabilne (podľa id témy a otázky),
+// takže obrazovka, hra aj tlačený kľúč majú rovnaké poradie pri každom zostavení.
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const kPos = [0, 0, 0, 0];
+for (const t of topics) for (const q of t.forms.quiz || []) {
+  if (!Array.isArray(q.o) || q.o.length < 2 || q.k == null || q.k >= q.o.length) { errs.push(`${t.id}: zlý kvíz ${q.q}`); continue; }
+  if (new Set(q.o).size !== q.o.length) errs.push(`${t.id}: rovnaké možnosti v kvíze ${q.q}`);
+  if (q.o.some(o => /^(všetky|žiadna) (z )?(uvedených|možností)/i.test(o))) continue; // poradie má zmysel
+  let h = hash(t.id + '|' + q.q); const idx = q.o.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const right = q.o[q.k]; q.o = idx.map(i => q.o[i]); q.k = q.o.indexOf(right); kPos[q.k]++;
+}
+for (const t of topics) t.img = fs.existsSync(path.join(root, 'public/nahlady', t.id + '.jpg'));
+if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+console.log('Kvízy: správna odpoveď na pozícii A/B/C/D:', kPos.join(' / '));
 fs.writeFileSync(path.join(root, 'data/temy.json'), JSON.stringify({ v: 1, topics }));
 const by = {};
 topics.forEach(t => { by[t.subject] = (by[t.subject] ?? 0) + 1; });

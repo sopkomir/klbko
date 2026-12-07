@@ -66,6 +66,8 @@ export function cleanForm(f: string | undefined, input: any): { form: string; da
   }
   const form = shapeOf(v);
   if (!form || (f && f !== form && !(['cards', 'quiz'].includes(f) && ['cards', 'quiz'].includes(form)))) return null;
+  // AI dáva správnu odpoveď najčastejšie na prvé miesto: možnosti premiešame (náhodne, raz pri vzniku)
+  if (form === 'quiz') v = v.filter((q: any) => Array.isArray(q?.o) && q.o[q.k] != null).map((q: any) => { const right = q.o[q.k], o = [...q.o]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, o, k: o.indexOf(right) }; });
   if (form === 'tree' && !v.root) v = { root: v };
   if (form === 'tree') v.root.kids = v.root.kids ?? [];
   if (form === 'venn') v = { ...v, left: v.left ?? [], mid: v.mid ?? [], right: v.right ?? [] };
