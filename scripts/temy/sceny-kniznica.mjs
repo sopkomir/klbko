@@ -1,0 +1,68 @@
+// Scény postavené na prevzatých ilustráciách (licencie: kniznica/ZDROJE.md).
+// Ilustrácia je podklad, Klbko kreslí len popisky, čiary a pohyb.
+import fs from 'node:fs';
+import { svg, T, sky, panel, rg, flow } from './sceny-pomocne.mjs';
+const asset = n => fs.readFileSync(new URL('./kniznica/' + n, import.meta.url), 'utf8');
+const lead = (x1, y1, x2, y2, c = '#6d5a8e') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="2.500" stroke-dasharray="6 6" fill="none"/><circle cx="${x1}" cy="${y1}" r="5.500" fill="#fff" stroke="${c}" stroke-width="3"/>`;
+const half = t => Math.round(t.length * 4.1 + 24);
+const pct = (x, y) => [Math.round(x / 12 * 10) / 10, Math.round(y / 6.4 * 10) / 10];
+const L = (name, x1, y1, xe, ye, side = 1) => [lead(x1, y1, xe, ye), name, pct(xe + side * half(name), ye)];
+const r = v => Math.round(v);
+// vloží ilustráciu (viewBox w×h) s výškou H tak, aby jej stred bol na cx; vráti aj prepočet bodov
+const place = (file, w, h, cx, y0, H) => { const k = H / h, x0 = cx - w * k / 2; const at = (x, y) => [r(x0 + x * k), r(y0 + y * k)];
+  const src = asset(file).replace('<svg ', `<svg x="${r(x0)}" y="${y0}" width="${r(w * k)}" height="${H}" `); return { src, at }; };
+const scene = (base, labels, credit) => ({ svg: svg(base + labels.map(l => l[0]).join('')), pts: Object.fromEntries(labels.map(l => [l[1], l[2]])), credit });
+
+/* ---------- Trávenie ---------- */
+const tr = place('servier-traviaca-sustava.svg', 153.146, 561.071, 600, 14, 612);
+const [ex, ey1] = tr.at(80.5, 150), [, ey2] = tr.at(80.5, 300), st = tr.at(104, 345);
+const bolus = `M${ex} ${ey1}V${ey2}Q${ex + 6} ${st[1] - 20} ${st[0]} ${st[1]}`;
+const travBase = sky('#fff4ea', '#ffe9d6', 'tk0') + `<circle cx="1040" cy="120" r="200" fill="#fff" opacity=".45"/><circle cx="140" cy="560" r="170" fill="#fff" opacity=".4"/>`
+  + `<ellipse cx="600" cy="330" rx="150" ry="300" fill="#fff" opacity=".55"/>` + tr.src
+  + `<circle r="7" fill="#8d6e63" stroke="#fff" stroke-width="2"><animateMotion path="${bolus}" dur="3.500s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.500s" repeatCount="indefinite"/></circle>`
+  + T(170, 220, panel(-110, -80, 220, 160) + `<ellipse cx="0" cy="22" rx="80" ry="22" fill="#eceff1" stroke="#cfd8dc" stroke-width="3"/><path d="M-50 14q10 -40 50 -40q40 0 50 40z" fill="#ffcc80" stroke="#e0a050" stroke-width="3"/><circle cx="-10" cy="-6" r="14" fill="#e53935"/><path d="M14 -10q14 -14 28 0" stroke="#43a047" stroke-width="8" fill="none" stroke-linecap="round"/>`)
+  + T(1040, 330, panel(-80, -100, 160, 200) + `<path d="M-34 -60h68l-8 130h-52z" fill="#e3f2fd" stroke="#90caf9" stroke-width="4"/><path d="M-30 -20h60l-6 86h-48z" fill="#64b5f6" opacity=".8"/>`);
+const p = (n, x, y, xe, ye, s) => { const [a, b] = tr.at(x, y); return L(n, a, b, xe, ye, s); };
+
+
+// pulz okolo bodu (cx, cy): obsah sa jemne zväčšuje a zmenšuje
+const pulse = (cx, cy, inner, v, dur) => `<g transform="translate(${cx} ${cy})"><g><animateTransform attributeName="transform" type="scale" values="${v}" dur="${dur}s" repeatCount="indefinite"/><g transform="translate(${-cx} ${-cy})">${inner}</g></g></g>`;
+const CREDIT = 'Ilustrácie: Servier Medical Art (smart.servier.com), CC BY 3.0, upravené';
+
+/* ---------- Dýchacia sústava ---------- */
+const pl = place('servier-pluca.svg', 366.69, 417.109, 360, 110, 490);
+const nk = 176 / 418.205, nose = (x, y) => [r(22 + x * nk), r(14 + y * nk)];
+const [tx, ty0] = pl.at(175, 30), [, ty1] = pl.at(175, 200);
+const air = `M200 120Q290 120 ${tx} ${ty0}V${ty1}`;
+const dome = (a, b) => `M160 ${b}Q255 ${a} 360 ${b - 12}Q465 ${a} 560 ${b}`;
+const dychBase = sky('#f5f1fb', '#eae4f6', 'dk0') + `<defs>${rg('dk3', '#ffffff', '#f3e5f5')}</defs>`
+  + `<rect x="14" y="8" width="192" height="222" rx="22" fill="#fff" stroke="#e1d5ee" stroke-width="3"/>` + place('servier-nosova-dutina.svg', 418.205, 498.595, 110, 14, 210).src
+  + pulse(360, 360, pl.src, '1 1;1.035 1.05;1 1', 4)
+  + `<path d="${dome(540, 590)}" stroke="#c62828" stroke-width="10" fill="none" stroke-linecap="round"><animate attributeName="d" values="${dome(540, 590)};${dome(568, 598)};${dome(540, 590)}" dur="4s" repeatCount="indefinite"/></path>`
+  + `<g fill="#42a5f5" stroke="#fff" stroke-width="2">${[0, 1, 2].map(i => `<circle r="6"><animateMotion path="${air}" dur="4s" begin="${i * 0.4}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.1;.45;.5;1" dur="4s" begin="${i * 0.4}s" repeatCount="indefinite"/></circle>`).join('')}</g>`
+  + `<path d="M476 440L752 370" stroke="#ab47bc" stroke-width="3" stroke-dasharray="8 8"/><circle cx="462" cy="444" r="14" fill="none" stroke="#ab47bc" stroke-width="3"/>`
+  + T(920, 330, `<circle r="170" fill="url(#dk3)" stroke="#ce93d8" stroke-width="6"/><g>${[[-50, -40, 46], [30, -60, 44], [60, 20, 46], [-20, 40, 48], [-80, 30, 34]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="#f8bbd0" stroke="#e57397" stroke-width="4"/><circle cx="${x - q * 0.3}" cy="${y - q * 0.3}" r="${q * 0.25}" fill="#fff" opacity=".5"/>`).join('')}</g>`
+    + `<path d="M-150 90Q-60 140 20 110T160 60" stroke="#e53935" stroke-width="16" fill="none" stroke-linecap="round" opacity=".85"/><path d="M-150 120Q-60 170 20 140T160 92" stroke="#5c6bc0" stroke-width="16" fill="none" stroke-linecap="round" opacity=".85"/><path d="M-20 -150v60" stroke="#b0bec5" stroke-width="18" stroke-linecap="round"/>`
+    + `<g>${[0, 1, 2].map(i => `<circle r="9" fill="#42a5f5" stroke="#fff" stroke-width="2"><animateMotion path="M-20 -140L-10 -20L0 110" dur="3s" begin="${i}s" repeatCount="indefinite"/></circle><circle r="9" fill="#8d6e63" stroke="#fff" stroke-width="2"><animateMotion path="M40 140L30 0L20 -140" dur="3s" begin="${i + 0.5}s" repeatCount="indefinite"/></circle>`).join('')}</g>`);
+const [nx, ny] = nose(240, 300), [px, py] = pl.at(175, 120), [lx, ly] = pl.at(250, 200);
+
+/* ---------- Krvný obeh ---------- */
+const sp = place('servier-srdce-pluca.svg', 427.994, 520.819, 600, 10, 430);
+const [hx, hy] = sp.at(215, 350), [ux, uy] = sp.at(60, 380);
+const red = 'M660 392Q712 420 712 470V540', blue = 'M488 540V470Q488 420 540 392';
+const icon = (f, w, h, cx, cy, H) => place(f, w, h, cx, cy - H / 2, H).src;
+const obehBase = sky('#f7f3fb', '#efe8f7', 'ok0')
+  + pulse(hx, hy, sp.src, '1;1.018;1;1', 1)
+  + `<g fill="none" stroke-linecap="round" stroke-width="14"><path d="${red}" stroke="#d32f2f"/><path d="${blue}" stroke="#3f5fb8"/></g>`
+  + flow(red, '#ffcdd2', 4, 3, 5) + flow(blue, '#c5d3f5', 4, 3, 5)
+  + `<rect x="440" y="532" width="320" height="100" rx="22" fill="#fff" stroke="#e1d5ee" stroke-width="3"/>`
+  + icon('servier-mozog.svg', 346.696, 244.951, 515, 582, 62) + icon('servier-pecen.svg', 329.235, 275.225, 600, 582, 66) + icon('servier-crevo.svg', 374.513, 378.331, 690, 582, 80)
+  + T(150, 210, panel(-100, -70, 200, 150) + `<circle cx="-30" cy="0" r="26" fill="#d93a3a"/><circle cx="-38" cy="-8" r="8" fill="#fff" opacity=".4"/><circle cx="36" cy="0" r="26" fill="#4f6fc4"/><circle cx="28" cy="-8" r="8" fill="#fff" opacity=".4"/>`)
+  + T(1050, 210, panel(-100, -70, 200, 150) + `<g fill="#e53935">${[[-40, -20], [0, -30], [40, -20], [-20, 20], [20, 20]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="22" ry="13"/><ellipse cx="${x}" cy="${y}" rx="9" ry="4" fill="#b71c1c" opacity=".6"/>`).join('')}</g>`);
+
+export default {
+  travenie: scene(travBase, [p('Ústna dutina', 45, 117, 800, 140), p('Pažerák', 80.5, 220, 800, 250), p('Pečeň', 16, 318, 400, 350, -1), p('Žalúdok', 112, 352, 800, 400), p('Hrubé črevo', 12, 470, 400, 520, -1), p('Tenké črevo', 75, 466, 800, 560)],
+    CREDIT),
+  'dychacia-sustava': scene(dychBase, [L('Nosová dutina', nx, ny, 590, 60), L('Priedušnica', px, py, 600, 200), L('Pľúca', lx, ly, 600, 290), L('Bránica', 462, 572, 600, 480), ['', 'Pľúcny mechúrik', pct(920, 140)]], CREDIT),
+  'krvny-obeh': scene(obehBase, [L('Pľúca', ux, uy, 380, 300, -1), L('Krv s málom kyslíka', 488, 480, 380, 470, -1), L('Srdce', hx, hy, 840, 320), L('Okysličená krv', 712, 480, 840, 450), L('Orgány tela', 760, 590, 840, 590)], CREDIT),
+};

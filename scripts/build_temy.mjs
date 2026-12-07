@@ -32,13 +32,13 @@ const topics = [];
 // zvuky k už hotovým témam (id témy → { popiska: zvuk })
 const ZVUKY = (await import(pathToFileURL(path.join(dir, 'zvuky-tem.mjs')).href)).default;
 // prerobené scény z knižnice kresieb
-const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default };
+const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-kniznica.mjs')).href)).default };
 for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort()) {
   const list = (await import(pathToFileURL(path.join(dir, f)).href)).default;
   for (const t of list) {
     const nova = NOVE[t.id];
     if (nova && t.forms?.scene) {
-      t.forms.scene = { ...t.forms.scene, svg: nova.svg };
+      t.forms.scene = { ...t.forms.scene, svg: nova.svg, ...(nova.credit ? { credit: nova.credit } : {}) };
       for (const [name, [x, y]] of Object.entries(nova.pts || {})) { const p = t.forms.scene.points.find(q => q.t === name); if (!p) errs.push(`${f}:${t.id}: nová scéna posúva neznámy bod ${name}`); else Object.assign(p, { x, y }); }
     }
     const at = `${f}:${t.id}`;

@@ -252,6 +252,7 @@ function aiScene(d,c){const lv=c.level,pts=d.points.filter(x=>vis(x,lv)),svg=cle
  const sc=el('div',{class:'scene ai'});if(svg)sc.innerHTML=svg;else sc.append(el('p',{class:'warn'},'Obrázok sa nepodarilo zobraziť.'));
  const ns=pts.map((x,i)=>{const n=node(x,c,'',i);n.dataset.no=i+1;const lab=el('span',{},c.hide?(c.sheet?'':'?'):norm(x).t),pin=el('button',{class:'pin',type:'button','data-x':x.x,'data-y':x.y,style:`left:${x.x}%;top:${x.y}%;--c:${W(i)}`,'aria-label':'Časť '+(i+1),onclick:()=>{if(n.classList.contains('hid'))n.click()}},el('i',{},i+1),lab);n._pin=pin;if(c.hide)n.addEventListener('click',()=>{lab.textContent=norm(x).t;sc._lay?.()});sc.append(pin);return n});
  pinLayout(sc);motionBtn(sc);
+ if(d.credit)sc.append(el('small',{class:'credit'},d.credit));
  return el('div',{class:'dg scenewrap side'},sc,el('div',{class:'strip'},ns))}
 
 /* ---------- čítanie nahlas (materská škola) ---------- */
