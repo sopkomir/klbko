@@ -60,9 +60,35 @@ const obehBase = sky('#f7f3fb', '#efe8f7', 'ok0')
   + T(150, 210, panel(-100, -70, 200, 150) + `<circle cx="-30" cy="0" r="26" fill="#d93a3a"/><circle cx="-38" cy="-8" r="8" fill="#fff" opacity=".4"/><circle cx="36" cy="0" r="26" fill="#4f6fc4"/><circle cx="28" cy="-8" r="8" fill="#fff" opacity=".4"/>`)
   + T(1050, 210, panel(-100, -70, 200, 150) + `<g fill="#e53935">${[[-40, -20], [0, -30], [40, -20], [-20, 20], [20, 20]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="22" ry="13"/><ellipse cx="${x}" cy="${y}" rx="9" ry="4" fill="#b71c1c" opacity=".6"/>`).join('')}</g>`);
 
+/* ---------- Ucho a sluch ---------- */
+const uc = place('servier-ucho.svg', 545.386, 451.2, 560, 20, 600);
+const [, cy] = uc.at(0, 250), [bx] = uc.at(322, 0);
+const wave = i => `<path d="M0 -34Q16 0 0 34" stroke="#7e57c2" stroke-width="5" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="80 ${cy};${bx - 14} ${cy}" dur="2.400s" begin="-${i * 0.8}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="2.400s" begin="-${i * 0.8}s" repeatCount="indefinite"/></path>`;
+const nerve = (() => { const [a, b] = uc.at(415, 215), [c, d] = uc.at(470, 190), [e, f] = uc.at(540, 168); return `M${a} ${b}Q${c} ${d} ${e} ${f}`; })();
+const uchoBase = sky('#fdf6f2', '#f8ebe4', 'uk0') + uc.src + [0, 1, 2].map(wave).join('')
+  + flow(nerve, '#ffeb3b', 3, 1.500, 5, ' stroke="#f57f17" stroke-width="2"');
+const u = (n, x, y, xe, ye, sd) => { const [a, b] = uc.at(x, y); return L(n, a, b, xe, ye, sd); };
+
+/* ---------- Kostra a svaly ---------- */
+// celá kostra: Mariana Ruiz Villarreal (LadyofHats), voľné dielo; ruka v priblížení z tej istej kresby
+const ks = place('kostra-ladyofhats.svg', 435.687, 841.89, 900, 10, 620);
+const arm = f => asset(f).replace('<svg ', '<svg x="180" y="-274" width="871" height="1684" ');
+const EL = '340 336';
+const bic = ['M415 95C458 194 453 280 400 352C417 269 422 183 415 95Z', 'M415 95C470 177 454 238 366 280C396 222 412 161 415 95Z'];
+const tri = ['M385 90C311 155 290 235 322 330C333 247 354 167 385 90Z', 'M385 90C335 162 314 242 322 330C335 248 356 168 385 90Z'];
+const mus = (d, c) => `<path d="${d[0]}" fill="url(#kk1)" stroke="#8e2a1f" stroke-width="3" opacity=".9"><animate attributeName="d" values="${d[0]};${d[1]};${d[0]}" keyTimes="0;.5;1" dur="4s" repeatCount="indefinite"/></path>`;
+const kostraBase = sky('#fbf7ef', '#f3ecdd', 'kk0') + `<defs>${rg('kk1', '#e57368', '#a93226')}</defs>`
+  + `<rect x="200" y="18" width="500" height="604" rx="26" fill="#fff" stroke="#eadfca" stroke-width="3"/>`
+  + `<path d="M700 200L801 192" stroke="#b08d57" stroke-width="3" stroke-dasharray="8 8"/><circle cx="813" cy="190" r="12" fill="none" stroke="#b08d57" stroke-width="3"/>`
+  + ks.src + mus(tri) + arm('kostra-rameno.svg')
+  + `<g><animateTransform attributeName="transform" type="rotate" values="-60 ${EL};-140 ${EL};-60 ${EL}" keyTimes="0;.5;1" dur="4s" repeatCount="indefinite"/>${arm('kostra-predlaktie.svg')}</g>` + mus(bic);
+const k = (n, x, y, xe, ye) => { const [a, b] = ks.at(x, y); return L(n, a, b, xe, ye); };
+
 export default {
+  'kostra-svaly': scene(kostraBase, [L('Dvojhlavý sval', 440, 215, 190, 150, -1), L('Trojhlavý sval', 322, 210, 190, 250, -1), L('Lakťový kĺb', 335, 335, 190, 380, -1), k('Lebka', 203, 55, 1075, 50), k('Hrudník', 245, 215, 1075, 170), k('Chrbtica', 203, 320, 1075, 300)], 'Kostra: Mariana Ruiz Villarreal (LadyofHats), voľné dielo, upravené'),
   travenie: scene(travBase, [p('Ústna dutina', 45, 117, 800, 140), p('Pažerák', 80.5, 220, 800, 250), p('Pečeň', 16, 318, 400, 350, -1), p('Žalúdok', 112, 352, 800, 400), p('Hrubé črevo', 12, 470, 400, 520, -1), p('Tenké črevo', 75, 466, 800, 560)],
     CREDIT),
   'dychacia-sustava': scene(dychBase, [L('Nosová dutina', nx, ny, 590, 60), L('Priedušnica', px, py, 600, 200), L('Pľúca', lx, ly, 600, 290), L('Bránica', 462, 572, 600, 480), ['', 'Pľúcny mechúrik', pct(920, 140)]], CREDIT),
+  'ucho-sluch': scene(uchoBase, [u('Ušnica', 40, 200, 185, 120, -1), u('Zvukovod', 200, 250, 185, 470, -1), u('Polkruhovité kanáliky', 385, 165, 950, 70), u('Sluchový nerv', 480, 185, 950, 160), u('Sluchové kostičky', 398, 212, 950, 245), u('Slimák', 450, 232, 950, 330), u('Bubienok', 322, 250, 950, 420), u('Eustachova trubica', 440, 375, 950, 520)], CREDIT),
   'krvny-obeh': scene(obehBase, [L('Pľúca', ux, uy, 380, 300, -1), L('Krv s málom kyslíka', 488, 480, 380, 470, -1), L('Srdce', hx, hy, 840, 320), L('Okysličená krv', 712, 480, 840, 450), L('Orgány tela', 760, 590, 840, 590)], CREDIT),
 };
