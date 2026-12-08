@@ -1,7 +1,7 @@
 // Dávka 7 (7. 12.): 10 tém ZŠ, textové podoby (bez novej grafiky).
 const G = (primer, steps, traps, qa) => ({ primer, steps: steps.map(([time, d, check, say]) => (say ? { time, do: d, say, check } : { time, do: d, check })), traps, qa });
 const M = (goals, plan, ask) => ({ goals, plan, ask });
-const vybrane = (id, pism, slova, priklady, zle, ruse) => ({
+export const vybrane = (id, pism, slova, priklady, zle, ruse) => ({
  id, title: `Vybrané slová po ${pism}`, aka: [`Vybrané slová ${pism}`, `Y po ${pism}`, 'Vybrané slová', 'Príbuzné slová', 'Pravopis i/y'], subject: 'Slovenský jazyk a literatúra', grade: 3, kind: 'pojmy', rec: 'mind',
  why: 'Myšlienková mapa zoskupí vybrané slová s príbuznými, kartičky a kvíz ich precvičia ako hru.',
  alts: [['cards', 'Na rýchle opakovanie.'], ['quiz', 'Na overenie.'], ['ttable', 'Keď porovnávate vybrané a nevybrané slová.']],

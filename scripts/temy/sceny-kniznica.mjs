@@ -84,7 +84,31 @@ const kostraBase = sky('#fbf7ef', '#f3ecdd', 'kk0') + `<defs>${rg('kk1', '#e5736
   + `<g><animateTransform attributeName="transform" type="rotate" values="-60 ${EL};-140 ${EL};-60 ${EL}" keyTimes="0;.5;1" dur="4s" repeatCount="indefinite"/>${arm('kostra-predlaktie.svg')}</g>` + mus(bic);
 const k = (n, x, y, xe, ye) => { const [a, b] = ks.at(x, y); return L(n, a, b, xe, ye); };
 
+/* ---------- Oko a zrak ---------- */
+const ok = place('servier-oko.svg', 377.348, 328.932, 600, 80, 480);
+const [lx1, ly1] = ok.at(66, 128), [lx2, ly2] = ok.at(66, 205), [fx, fy] = ok.at(298, 182);
+const ray = (x0, y0, x1, y1, i) => `<path d="M${x0} ${y0}L${x1} ${y1}L${fx} ${fy}" stroke="#ffca28" stroke-width="5" fill="none" stroke-dasharray="14 10" opacity=".9"><animate attributeName="stroke-dashoffset" values="48;0" dur="1s" repeatCount="indefinite"/></path>`;
+const optic = (() => { const [a, b] = ok.at(305, 188), [c, d] = ok.at(377, 200); return `M${a} ${b}L${c} ${d}`; })();
+const okoBase = sky('#f4f8fc', '#e8f0f8', 'ok1')
+  + `<g transform="translate(110 323)"><circle r="44" fill="#fff59d" opacity=".6"><animate attributeName="r" values="40;50;40" dur="2s" repeatCount="indefinite"/></circle><path d="M-16 -22h32l-6 34h-20z" fill="#fff8e1" stroke="#f9a825" stroke-width="4"/><circle cy="-30" r="18" fill="#ffee58" stroke="#f9a825" stroke-width="4"/></g>`
+  + ok.src + ray(150, 300, lx1, ly1, 0) + ray(150, 346, lx2, ly2, 1)
+  + flow(optic, '#ffeb3b', 3, 1.200, 5, ' stroke="#f57f17" stroke-width="2"');
+const o = (n, x, y, xe, ye, sd) => { const [a, b] = ok.at(x, y); return L(n, a, b, xe, ye, sd); };
+
+/* ---------- Nervová sústava ---------- */
+const mz = place('servier-mozog-2.svg', 391.03, 398.362, 560, 20, 600);
+const spine = (() => { const [a, b] = mz.at(205, 250), [c, d] = mz.at(195, 392); return `M${a} ${b}L${c} ${d}`; })();
+const neuron = `<rect x="880" y="30" width="300" height="180" rx="24" fill="#fff" stroke="#e1d5ee" stroke-width="3"/>`
+  + `<g stroke="#8e6bbf" stroke-width="5" fill="none" stroke-linecap="round"><path d="M940 120l-30 -30M940 120l-36 6M940 120l-14 40M950 104l6 -40M960 126l20 40"/><path d="M960 120H1130"/><path d="M1130 120l26 -24M1130 120l30 4M1130 120l22 28"/></g>`
+  + `<circle cx="945" cy="118" r="22" fill="#b39ddb" stroke="#7e57c2" stroke-width="4"/><circle cx="945" cy="118" r="8" fill="#5e35b1"/>`
+  + [990, 1030, 1070, 1110].map(x => `<rect x="${x - 14}" y="110" width="28" height="20" rx="10" fill="#ede7f6" stroke="#9575cd" stroke-width="3"/>`).join('')
+  + flow('M968 120H1128', '#ffeb3b', 2, 1.500, 7, ' stroke="#f57f17" stroke-width="2"');
+const nervBase = sky('#f8f4fb', '#efe8f6', 'nv0') + mz.src + flow(spine, '#ffeb3b', 4, 2, 6, ' stroke="#f57f17" stroke-width="2"') + neuron;
+const m = (n, x, y, xe, ye, sd) => { const [a, b] = mz.at(x, y); return L(n, a, b, xe, ye, sd); };
+
 export default {
+  'oko-zrak': scene(okoBase, [o('Rohovka', 18, 150, 290, 120, -1), o('Dúhovka', 44, 222, 290, 560, -1), o('Šošovka', 68, 165, 930, 90), o('Sklovec', 160, 120, 930, 200), o('Sietnica', 290, 120, 930, 300), o('Zrakový nerv', 350, 205, 930, 440)], CREDIT),
+  'nervova-sustava': scene(nervBase, [m('Veľký mozog', 150, 90, 230, 110, -1), m('Mozoček', 160, 285, 230, 450, -1), m('Mozgový kmeň', 210, 290, 890, 420), m('Miecha', 196, 380, 890, 560), ['', 'Neurón', pct(1030, 245)]], CREDIT),
   'kostra-svaly': scene(kostraBase, [L('Dvojhlavý sval', 440, 215, 190, 150, -1), L('Trojhlavý sval', 322, 210, 190, 250, -1), L('Lakťový kĺb', 335, 335, 190, 380, -1), k('Lebka', 203, 55, 1075, 50), k('Hrudník', 245, 215, 1075, 170), k('Chrbtica', 203, 320, 1075, 300)], 'Kostra: Mariana Ruiz Villarreal (LadyofHats), voľné dielo, upravené'),
   travenie: scene(travBase, [p('Ústna dutina', 45, 117, 800, 140), p('Pažerák', 80.5, 220, 800, 250), p('Pečeň', 16, 318, 400, 350, -1), p('Žalúdok', 112, 352, 800, 400), p('Hrubé črevo', 12, 470, 400, 520, -1), p('Tenké črevo', 75, 466, 800, 560)],
     CREDIT),

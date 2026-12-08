@@ -207,14 +207,17 @@ function node(item,ctx,cls='',hue){
  return n;
 }
 /* ---------- animovaná scéna od AI ---------- */
-const SVG_TAGS=new Set(['style','svg','g','path','circle','ellipse','rect','line','polyline','polygon','defs','lineargradient','radialgradient','stop','animate','animatetransform','animatemotion','mpath','clippath']);
-const SVG_ATTR=/^(d|cx|cy|r|rx|ry|x|y|x1|x2|y1|y2|width|height|points|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-opacity|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-dashoffset|opacity|transform|viewbox|id|offset|stop-color|stop-opacity|gradientunits|gradienttransform|attributename|attributetype|values|from|to|by|dur|begin|end|repeatcount|keytimes|keysplines|calcmode|type|path|rotate|additive|accumulate|clip-path|href|xlink:href|xmlns|fx|fy|spreadmethod|pathlength|class|style|transform-origin|transform-box)$/i;
+const SVG_TAGS=new Set(['style','svg','g','path','circle','ellipse','rect','line','polyline','polygon','defs','lineargradient','radialgradient','stop','animate','animatetransform','animatemotion','mpath','clippath','pattern']);
+const SVG_ATTR=/^(d|cx|cy|r|rx|ry|x|y|x1|x2|y1|y2|width|height|points|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-opacity|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-dashoffset|opacity|transform|viewbox|id|offset|stop-color|stop-opacity|gradientunits|gradienttransform|patternunits|patterntransform|patterncontentunits|attributename|attributetype|values|from|to|by|dur|begin|end|repeatcount|keytimes|keysplines|calcmode|type|path|rotate|additive|accumulate|clip-path|href|xlink:href|xmlns|fx|fy|spreadmethod|pathlength|class|style|transform-origin|transform-box)$/i;
 const CSS_PROP=/^(animation(-[a-z-]+)?|transform(-origin|-box)?|opacity|fill(-opacity)?|stroke(-[a-z-]+)?|offset-(path|distance|rotate)|visibility)$/;
 const cleanDecl=t=>t.split(';').map(d=>d.trim()).filter(d=>{const k=d.split(':')[0].trim().toLowerCase();return CSS_PROP.test(k)&&!/url\(|expression|javascript|@import|behavior/i.test(d)}).join(';');
 function cleanCss(css,scope){let out='';const re=/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}|([^{}@]+)\{([^{}]*)\}/g;let m;
  while((m=re.exec(css))){if(m[1]){const body=m[2].replace(/([^{}]+)\{([^{}]*)\}/g,(_,k,d)=>/^[\s\d%,fromto.]+$/i.test(k)?`${k}{${cleanDecl(d)}}`:'');out+=`@keyframes ${m[1]}{${body}}`}
   else{const sel=m[3].split(',').map(x=>x.trim()).filter(x=>/^[\w.#\s>:-]+$/.test(x)&&!/^(html|body|:root)/i.test(x)).map(x=>`#${scope} ${x}`).join(',');const d=cleanDecl(m[4]);if(sel&&d)out+=`${sel}{${d}}`}}
  return out}
+/* jedinečné id v každej kópii SVG: rovnaké id v skrytej kópii (úvod) rozbije prechody farieb */
+let UID=0;function uniqIds(str,keep){const n='u'+(++UID)+'_',ids=new Set();String(str).replace(/\sid="([^"]+)"/g,(m,i)=>{if(i!==keep)ids.add(i)});if(!ids.size)return str;
+ return String(str).replace(/(\sid=")([^"]+)"/g,(m,a,i)=>ids.has(i)?a+n+i+'"':m).replace(/url\(#([^)]+)\)/g,(m,i)=>ids.has(i)?'url(#'+n+i+')':m).replace(/(href=")#([^"]+)"/g,(m,a,i)=>ids.has(i)?a+'#'+n+i+'"':m)}
 function cleanSvg(str){
  try{const doc=new DOMParser().parseFromString(String(str),'image/svg+xml'),root=doc.documentElement;
   if(root.nodeName.toLowerCase()!=='svg'||doc.getElementsByTagName('parsererror').length)return null;
@@ -226,7 +229,7 @@ function cleanSvg(str){
    walk(k)}};
   for(const a of [...root.attributes])if(!/^(viewbox|xmlns|preserveaspectratio)$/i.test(a.name))root.removeAttribute(a.name);
   walk(root);root.setAttribute('viewBox','0 0 1200 640');root.setAttribute('preserveAspectRatio','xMidYMid meet');root.setAttribute('aria-hidden','true');root.setAttribute('id',scope);
-  return root.outerHTML}catch{return null}}
+  return uniqIds(root.outerHTML,scope)}catch{return null}}
 function motionBtn(sc){
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const b=el('button',{class:'motion noprint',type:'button'});
@@ -824,7 +827,8 @@ const R={
 function renderForm(form,data,ctx){const out=R[form](data,ctx);if(ctx.sheet)out.querySelectorAll('[data-anim],animate,animateMotion,animateTransform').forEach(a=>a.remove());return ctx.level===4?el('div',{class:'easy'},out):out}
 
 /* ---------- ilustrované scény ---------- */
-function waterSVG(){
+function waterSVG(){return uniqIds(waterSVG0())}
+function waterSVG0(){
  // Ukážková scéna kolobehu vody: krajina v reze (pôda, štrk, podzemná voda), more, hory so snehom, les, dedina.
  // Body pre popisky (v % plochy 1200 × 640): Vyparovanie 75/47, Výpar z rastlín 37/56, Kondenzácia 55/10, Zrážky 17/42, Vsakovanie 20/87, Odtok do mora 50/74.
  const R=(a,b,i)=>a+((Math.sin(i*12.9898+4.1)*43758.5453%1+1)%1)*(b-a),f=n=>n.toFixed(1),A='repeatCount="indefinite"';
@@ -901,7 +905,7 @@ function moravaSVG(path){let st='';for(let i=0;i<40;i++)st+=`<circle cx="${i*97%
  ${pine}<path d="M0 540Q400 505 1200 546V600H0Z" fill="#14292f"/>
  <path d="${path}" fill="none" stroke="#ff8fb6" stroke-width="8" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.400" stroke-dasharray="5 12" stroke-linecap="round"/></svg>`}
 function moravaScene(e,c){const lv=c.level,PATH='M30 300C150 170 250 420 400 310S640 170 780 300S1020 420 1175 270';
- const sc=el('div',{class:'scene mv',html:moravaSVG(PATH)}),pa=document.createElementNS('http://www.w3.org/2000/svg','path');pa.setAttribute('d',PATH);const L=pa.getTotalLength();
+ const sc=el('div',{class:'scene mv',html:uniqIds(moravaSVG(PATH))}),pa=document.createElementNS('http://www.w3.org/2000/svg','path');pa.setAttribute('d',PATH);const L=pa.getTotalLength();
  const ns=e.map((x,i)=>{const pt=pa.getPointAtLength(L*(i+.5)/e.length),n=node({...x,ic:null},c,'',i);n.dataset.no=x.y;const lab=el('span',{},c.hide?'':txt({t:x.t},lv)),up=i%2===0;
   const m=el('div',{class:'med',style:`left:${pt.x/12}%;top:${pt.y/6+(up?-3:3)}%;--c:${W(i)}`},up?[lab,el('b',{},x.y),el('div',{class:'disc'},ic(x.ic,''))]:[el('div',{class:'disc'},ic(x.ic,'')),el('b',{},x.y),lab]);n._pin=m;if(c.hide)n.addEventListener('click',()=>{lab.textContent=x.t});sc.append(m);return n});
  const strip=el('div',{class:'strip tlstrip'},ns);ns.forEach(n=>{n.dataset.no=ns.indexOf(n)+1});return el('div',{class:'dg scenewrap'},sc,strip)}
@@ -912,7 +916,7 @@ function cellsSVG(){const ch=[[110,100],[90,270],[440,120],[452,280],[440,400],[
  return `<svg viewBox="0 0 1200 520" aria-hidden="true"><rect x="48" y="30" width="470" height="440" rx="44" fill="#d8efc4" stroke="#5a9e3c" stroke-width="20"/><rect x="66" y="48" width="434" height="404" rx="30" fill="none" stroke="#8cc763" stroke-width="5"/><ellipse cx="322" cy="250" rx="104" ry="150" fill="#bfe6f5" stroke="#68b8dc" stroke-width="5"/>${nuc(165,170,62)}${mt(170,360,-20)}${ch}
  <path d="M690 150C760 30 990 20 1080 125C1165 225 1125 395 1010 445C880 498 710 450 672 330C655 270 660 205 690 150Z" fill="#fcdcd2" stroke="#e0786a" stroke-width="9"/>${nuc(850,215,66)}${mt(770,345,30)}${mt(1000,150,-30)}${mt(990,340,15)}<g fill="#fff" stroke="#e0a79a" stroke-width="3"><circle cx="960" cy="240" r="17"/><circle cx="880" cy="385" r="13"/><circle cx="1060" cy="250" r="11"/></g>
  <g font-family="Bricolage Grotesque,sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#16214d"></g></svg>`}
-function cellsScene(d,c){const lv=c.level,sc=el('div',{class:'scene ce',html:cellsSVG()}),links=[];let hue=0;
+function cellsScene(d,c){const lv=c.level,sc=el('div',{class:'scene ce',html:uniqIds(cellsSVG())}),links=[];let hue=0;
  const side=(h,l)=>el('div',{class:'lc'},el('h4',{},h),l.filter(x=>vis(x,lv)).map(x=>{const t=norm(x).t,at=CELLAT[t],i=hue++,n=node(x,c,'',i);(at||[]).forEach(([a,b])=>{const dot=el('span',{class:'an',style:`left:${a}%;top:${b}%;--c:${W(i)}`});sc.append(dot);links.push([n,dot,null,W(i)])});return n}));
  const lab=el('div',{class:'labels'},side(d.a,d.left),side('Spoločné',d.mid),side(d.b,d.right));
  return linked(el('div',{class:'dg cells'},sc,lab),()=>links)}
