@@ -40,6 +40,8 @@ const MS = ({ id, title, aka, why, sv, snd, goals, primer, steps, traps, qa, pic
  guide: { primer, steps: steps.map(([time, d, check, say]) => (say ? { time, do: d, say, check } : { time, do: d, check })), traps, qa },
  forms: { pics: { groups: pics }, cards, quiz, ...(timeline ? { timeline } : {}) } });
 
+export { MS, SV, P, G, S };
+
 export default [
 MS({ id: 'ms-co-davaju-zvierata', title: 'Čo nám dávajú zvieratá', aka: ['Domáce zvieratá', 'Na dvore', 'Mlieko a syr', 'Med od včiel', 'Vlna z ovce'],
  why: 'Obrázky zvierat z dvora a toho, čo nám dávajú. Deti počujú, ako sa zvieratá ozývajú, a spájajú zviera s mliekom, syrom alebo medom.',

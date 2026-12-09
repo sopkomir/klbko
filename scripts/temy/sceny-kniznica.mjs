@@ -106,7 +106,19 @@ const neuron = `<rect x="880" y="30" width="300" height="180" rx="24" fill="#fff
 const nervBase = sky('#f8f4fb', '#efe8f6', 'nv0') + mz.src + flow(spine, '#ffeb3b', 4, 2, 6, ' stroke="#f57f17" stroke-width="2"') + neuron;
 const m = (n, x, y, xe, ye, sd) => { const [a, b] = mz.at(x, y); return L(n, a, b, xe, ye, sd); };
 
+/* ---------- Vylučovacia sústava ---------- */
+const obL = place('servier-oblicka.svg', 270.652, 482.154, 427, 30, 260);
+const obR = { src: `<g transform="translate(1200 0) scale(-1 1)">${obL.src.replace(/srvOb/g, 'srvOc')}</g>` };
+const me = place('servier-mechur.svg', 306.973, 496.441, 600, 330, 300);
+const ureR = 'M722 286C722 312 690 312 651 336', ureL = 'M478 286C478 312 510 312 549 336';
+const vylBase = sky('#fbf6f2', '#f3ebe4', 'vy0')
+  + `<g fill="none" stroke-linecap="round"><path d="M588 0V330" stroke="#d32f2f" stroke-width="16"/><path d="M614 0V330" stroke="#3f5fb8" stroke-width="16"/><path d="M588 140C650 140 700 140 744 148" stroke="#d32f2f" stroke-width="9"/><path d="M588 140C540 140 500 140 456 148" stroke="#d32f2f" stroke-width="9"/><path d="M614 168C660 168 700 166 744 160" stroke="#3f5fb8" stroke-width="9"/><path d="M614 168C560 168 500 166 456 160" stroke="#3f5fb8" stroke-width="9"/></g>`
+  + flow('M588 140C650 140 700 140 744 148', '#ffcdd2', 3, 2, 5) + flow('M588 140C540 140 500 140 456 148', '#ffcdd2', 3, 2, 5)
+  + obL.src + obR.src + `<g fill="none" stroke="#e0a24a" stroke-width="9" stroke-linecap="round"><path d="${ureR}"/><path d="${ureL}"/></g>` + me.src
+  + flow(ureR, '#fff59d', 3, 2.400, 5, ' stroke="#f9a825" stroke-width="2"') + flow(ureL, '#fff59d', 3, 2.400, 5, ' stroke="#f9a825" stroke-width="2"');
+
 export default {
+  'vylucovacia-sustava': scene(vylBase, [L('Oblička', 798, 138, 960, 90), L('Obličková tepna', 690, 141, 960, 210), L('Močovod', 697, 309, 960, 330), L('Močový mechúr', 600, 470, 260, 450, -1), L('Močová rúra', 600, 612, 260, 590, -1)], CREDIT),
   'oko-zrak': scene(okoBase, [o('Rohovka', 18, 150, 290, 120, -1), o('Dúhovka', 44, 222, 290, 560, -1), o('Šošovka', 68, 165, 930, 90), o('Sklovec', 160, 120, 930, 200), o('Sietnica', 290, 120, 930, 300), o('Zrakový nerv', 350, 205, 930, 440)], CREDIT),
   'nervova-sustava': scene(nervBase, [m('Veľký mozog', 150, 90, 230, 110, -1), m('Mozoček', 160, 285, 230, 450, -1), m('Mozgový kmeň', 210, 290, 890, 420), m('Miecha', 196, 380, 890, 560), ['', 'Neurón', pct(1030, 245)]], CREDIT),
   'kostra-svaly': scene(kostraBase, [L('Dvojhlavý sval', 440, 215, 190, 150, -1), L('Trojhlavý sval', 322, 210, 190, 250, -1), L('Lakťový kĺb', 335, 335, 190, 380, -1), k('Lebka', 203, 55, 1075, 50), k('Hrudník', 245, 215, 1075, 170), k('Chrbtica', 203, 320, 1075, 300)], 'Kostra: Mariana Ruiz Villarreal (LadyofHats), voľné dielo, upravené'),
