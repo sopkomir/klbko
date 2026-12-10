@@ -1,0 +1,2 @@
+Ilustrácie v tomto priečinku sú z Microsoft Fluent Emoji (github.com/microsoft/fluentui-emoji), licencia MIT.
+Copyright (c) Microsoft Corporation. Upravené: odstránené rozmery koreňového prvku, zbalené medzery.

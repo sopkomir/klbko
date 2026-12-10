@@ -1,5 +1,6 @@
 // Opravy polôh bodov (10. 12.): bod musí ležať na predmete, ktorý popisuje. Hodnoty v % šírky a výšky scény.
 export default {
+  'ms-les': { Sova: [25, 40], Veverička: [80, 45], Srnka: [50.2, 72], Líška: [12.6, 83], Jež: [35.5, 89], Zajac: [67.6, 87], Myš: [80, 91] },
   'rocne-obdobia': { Jar: [15.8, 28], Jeseň: [15.8, 76.6] },
   'potravovy-retazec': { Myš: [38, 71], 'Huby a dážďovky': [53, 89] },
   fotosynteza: { Kyslík: [45, 31] },

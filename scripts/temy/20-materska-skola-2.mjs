@@ -214,7 +214,7 @@ export default [
   scene: { svg: svg(K.sky('#cfeaf8', '#eef7e4', 'skle') + K.sun({ x: 1110, y: 70, s: .6 }) + `<path d="M0 420q300 -30 600 0t600 -10V640H0z" fill="#7cb342"/><path d="M0 500q400 -20 1200 0V640H0z" fill="#689f38"/>`
    + K.conifer({ x: 70, y: 430, s: 1.6 }) + K.conifer({ x: 1150, y: 430, s: 1.5 }) + K.tree({ x: 300, y: 440, s: 1.4 }) + `<ellipse cx="300" cy="240" rx="18" ry="24" fill="#3e2723"/>` + K.tree({ x: 900, y: 440, s: 1.5 }) + K.conifer({ x: 600, y: 420, s: 1.3 })
    + K.owl({ x: 300, y: 262, s: .9, shadow: false }) + K.squirrel({ x: 960, y: 300, s: 1, shadow: false })
-   + K.deer({ x: 620, y: 520, s: 1.1 }) + K.fox({ x: 180, y: 560, s: 1.1 }) + K.hedgehog({ x: 430, y: 590, s: 1.1 }) + K.rabbit({ x: 820, y: 580, s: 1.1 }) + K.mouse({ x: 1050, y: 600, s: .9 })
+   + K.deer({ x: 620, y: 520, s: 1.1 }) + K.fox({ x: 180, y: 560, s: 1.1 }) + K.hedgehog({ x: 430, y: 590, s: 1.1 }) + K.rabbit({ x: 820, y: 580, s: 1.1 }) + K.mouse({ x: 960, y: 604, s: 1.1 })
    + K.mushroom({ x: 520, y: 600, s: .7 }) + K.mushroom({ x: 1110, y: 590, s: .6, type: 'muchotravka' }) + K.grass({ x: 300, y: 610 }) + K.grass({ x: 720, y: 612 })),
    points: [
     { t: 'Sova', d: 'Loví v noci myši. Cez deň odpočíva v dutine stromu.', e: 'Sova loví v noci.', ic: 'star', x: 25, y: 28 },

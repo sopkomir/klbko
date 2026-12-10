@@ -14,3 +14,8 @@ servier-pluca.svg (healthy-lung), servier-nosova-dutina.svg (nasal-cavity), serv
 DBCLS (TogoTV, dbcls.rois.ac.jp), cez Bioicons, licencia CC BY 4.0, triedy prevedené na atribúty a zmenšené nástrojom svgo:
 dbcls-ant.svg, dbcls-common-house-spider.svg, dbcls-japanese-earthworm.svg, dbcls-common-carp.svg, dbcls-lizard-reptile-anole.svg, dbcls-african-clawed-frog.svg, dbcls-crow.svg, dbcls-mouse.svg, dbcls-western-honey-bee.svg.
 Servier (CC BY 3.0): servier-slimak.svg (snail), servier-oblicka.svg (kidney-1), servier-mechur.svg (bladder), servier-oko.svg (eye-crosssection), servier-mozog-2.svg (brain-2).
+
+## Microsoft Fluent Emoji (MIT)
+- Zdroj: https://github.com/microsoft/fluentui-emoji, licencia MIT, © Microsoft Corporation.
+- Súbory v `scripts/temy/fluent/` (zmenšené cez svgo). Použité v scénach Zmysly, Moje telo, Prvá pomoc
+  a ako lesné zvieratá v knižnici kresieb (srnka, zajac, myš, jež, sova, veverička – `kresby.mjs`).

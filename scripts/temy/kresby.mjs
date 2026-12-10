@@ -324,4 +324,77 @@ export function cloud(o = {}) { const c = o.color || '#ffffff'; return wrap({ ..
 export function sun(o = {}) { return wrap({ ...o, shadow: false }, `<g stroke="#ffc928" stroke-width="7" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="24s" repeatCount="indefinite"/>${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${n2(Math.cos(a) * 54)} ${n2(Math.sin(a) * 54)}L${n2(Math.cos(a) * 70)} ${n2(Math.sin(a) * 70)}"/>`; }).join('')}</g><circle r="44" fill="#ffd84d"/><circle r="44" fill="#ffb300" opacity=".25"/><circle cx="-14" cy="-14" r="16" fill="#fff4b8" opacity=".6"/>`, 0); }
 
 export const K = { heron, squirrel, waterLily, cattail, moon, lizard, barn, fence, cow, sheep, pig, hen, chick, horse, dog, cat, fox, deer, rabbit, mouse, hedgehog, owl, songbird, flyingBird, crow, fish, frog, snail, worm, bee, butterfly, spider, lion, elephant, giraffe, zebra, tree, conifer, bush, flower, grass, mushroom, apple, carrot, cabbage, person, cloud, sun, sky, hills, bob, swing };
+
+/* ---------- Zvieratá z Microsoft Fluent Emoji (MIT, priečinok fluent/), 10. 12. ---------- */
+import fs from 'node:fs';
+const FLU = {};
+let FLN = 0;
+const fluSrc = n => (FLU[n] ??= fs.readFileSync(new URL('./fluent/' + n + '.svg', import.meta.url), 'utf8'));
+// zmena odtieňa farieb (na prefarbenie ryby)
+const hue = (src, h2, sat = 1) => src.replace(/#([0-9a-f]{6})\b/gi, (m, hx) => {
+  let [r, g, b] = [0, 2, 4].map(i => parseInt(hx.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let sl = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)); sl = Math.min(1, sl * sat);
+  const c = (1 - Math.abs(2 * l - 1)) * sl, x = c * (1 - Math.abs((h2 / 60) % 2 - 1)), mm = l - c / 2;
+  const [a, bb, cc] = h2 < 60 ? [c, x, 0] : h2 < 120 ? [x, c, 0] : h2 < 180 ? [0, c, x] : h2 < 240 ? [0, x, c] : h2 < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [a, bb, cc].map(v => Math.round((v + mm) * 255).toString(16).padStart(2, '0')).join(''); });
+// w = šírka 32-jednotkového poľa v jednotkách scény; bod (0,0) = stred pod nohami; zviera pozerá doprava
+const flu = (name, o, w, opts = {}) => {
+  const { left = true, bottom = 30, center = false, sx = 1, src } = opts;
+  const y0 = center ? -w / 2 : -w * bottom / 32;
+  const pf = 'fl' + (++FLN) + '_';
+  let inner = (src || fluSrc(name)).replace(/\bid="([^"]+)"/g, (m, a) => `id="${pf}${a}"`).replace(/url\(#([^)]+)\)/g, (m, a) => `url(#${pf}${a})`).replace(/href="#([^"]+)"/g, (m, a) => `href="#${pf}${a}"`).replace('<svg ', `<svg x="${n2(-w / 2)}" y="${n2(y0)}" width="${n2(w)}" height="${n2(w)}" `);
+  if (left || sx !== 1) inner = `<g transform="scale(${left ? -sx : sx} 1)">${inner}</g>`;
+  return wrap(o, bob(inner, opts.dy ?? -2, opts.dur ?? 2.6), o.shadow === false ? 0 : (opts.sh ?? w * 0.32));
+};
+
+// Fluent ikona ľubovoľne: stred (x,y), šírka w; flip, rot (stupne), a = animácia ('bob'|'pulse'|'sway'|'')
+export const F = (name, x, y, w, o = {}) => {
+  const pf = 'fl' + (++FLN) + '_';
+  const src = fluSrc(name).replace(/\bid="([^"]+)"/g, (m, a) => `id="${pf}${a}"`).replace(/url\(#([^)]+)\)/g, (m, a) => `url(#${pf}${a})`).replace(/href="#([^"]+)"/g, (m, a) => `href="#${pf}${a}"`);
+  let g = src.replace('<svg ', `<svg x="${n2(-w / 2)}" y="${n2(-w / 2)}" width="${n2(w)}" height="${n2(w)}" `);
+  if (o.flip) g = `<g transform="scale(-1 1)">${g}</g>`;
+  if (o.rot) g = `<g transform="rotate(${o.rot})">${g}</g>`;
+  const d = o.dur || 2.4, b = o.begin || 0;
+  if (o.a === 'bob') g = `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 ${o.amp ?? -8};0 0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>${g}</g>`;
+  if (o.a === 'pulse') g = `<g><animateTransform attributeName="transform" type="scale" values="1;${o.amp ?? 1.08};1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>${g}</g>`;
+  if (o.a === 'sway') g = `<g><animateTransform attributeName="transform" type="rotate" values="${-(o.amp ?? 6)};${o.amp ?? 6};${-(o.amp ?? 6)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>${g}</g>`;
+  return `<g transform="translate(${n2(x)} ${n2(y)})">${g}</g>`;
+};
+export const fDeer = (o = {}) => flu('deer', o, 185, { sh: 50 });
+export const fRabbit = (o = {}) => flu('rabbit', o, 100, { sh: 30 });
+export const fMouse = (o = {}) => flu('mouse', o, 64, { sh: 20 });
+export const fHedgehog = (o = {}) => flu('hedgehog', o, 96, { sh: 34, bottom: 28 });
+export const fOwl = (o = {}) => flu('owl', o, 90, { left: false, sh: 0, dy: 0 });
+export const fSquirrel = (o = {}) => flu('chipmunk', o, 84, { sh: 22 });
+export const fFish = (o = {}) => { const h = o.color ? (() => { const [r, g, b] = [1, 3, 5].map(i => parseInt(o.color.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (hh * 60 + 360) % 360; })() : null;
+  const src = h == null ? fluSrc('fish') : hue(fluSrc('fish'), h, 0.85);
+  return flu('fish', { ...o, shadow: false }, 100, { center: true, src, sx: o.long ? 1.7 : 1, dy: -3, dur: 1.8 }); };
+Object.assign(K, { deer: fDeer, rabbit: fRabbit, mouse: fMouse, hedgehog: fHedgehog, owl: fOwl, squirrel: fSquirrel });
+
+/* ---------- Ryby kreslené nanovo (10. 12.): kapor a dlhá šťuka ---------- */
+let FID = 0;
+export const fishNew = (o = {}) => {
+  const id = 'kf' + (++FID), c = o.color || '#c89b3c', cd = dark(c, 0.35), cl = light(c, 0.55);
+  const grad = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cd}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${cl}"/></linearGradient></defs>`;
+  let inner;
+  if (o.long) { // šťuka
+    const spots = Array.from({ length: 14 }, (_, i) => `<ellipse cx="${-60 + (i % 7) * 18 + (i > 6 ? 8 : 0)}" cy="${i > 6 ? 4 : -6}" rx="5" ry="2.600" fill="${light(c, 0.6)}" opacity=".85"/>`).join('');
+    inner = grad + swing(`<path d="M-86 0L-112 -20Q-102 0 -112 22z" fill="${cd}"/>`, -86, 0, 8, 0.7)
+      + `<path d="M-70 -12Q-58 -32 -46 -14z" fill="${cd}"/><path d="M-66 12Q-56 30 -44 12z" fill="${cd}"/>`
+      + `<path d="M-88 0C-70 -18 0 -20 60 -12L104 -4Q110 0 104 4L64 12C10 20 -70 16 -88 0z" fill="url(#${id})"/>`
+      + spots + `<path d="M64 2L104 0" stroke="${dark(c, 0.5)}" stroke-width="1.600"/><path d="M-80 2C-40 10 20 12 60 6" stroke="${cl}" stroke-width="3" fill="none" opacity=".6"/>`
+      + `<path d="M10 8Q20 20 32 10z" fill="${cd}" opacity=".8"/><circle cx="70" cy="-5" r="4.500" fill="#fff8e1"/><circle cx="71" cy="-5" r="2.400" fill="#1b1b1b"/>`;
+  } else { // kapor
+    const sc = Array.from({ length: 16 }, (_, i) => { const x = -30 + (i % 6) * 12 + (Math.floor(i / 6) % 2) * 6, y = -14 + Math.floor(i / 6) * 10; return `<path d="M${x - 5} ${y}q5 6 10 0" stroke="${cd}" stroke-width="1.400" fill="none" opacity=".55"/>`; }).join('');
+    inner = grad + swing(`<path d="M-50 0L-76 -24Q-66 0 -76 24z" fill="${cd}"/>`, -50, 0, 10, 0.6)
+      + `<path d="M-22 -24Q-2 -46 26 -22z" fill="${cd}"/><path d="M-6 20Q4 34 16 20z" fill="${cd}"/>`
+      + `<path d="M-52 0C-42 -30 10 -34 40 -16C52 -8 58 -2 56 4C52 14 32 24 2 24C-28 24 -44 12 -52 0z" fill="url(#${id})"/>`
+      + sc + `<path d="M30 -14Q22 0 30 14" stroke="${cd}" stroke-width="2.200" fill="none"/><path d="M14 6Q22 18 30 10z" fill="${cd}" opacity=".7"/>`
+      + `<circle cx="42" cy="-5" r="5" fill="#fff8e1"/><circle cx="43" cy="-5" r="2.700" fill="#1b1b1b"/><path d="M54 6q6 6 4 12" stroke="${cd}" stroke-width="1.800" fill="none"/>`;
+  }
+  return wrap({ ...o, shadow: false }, inner, 0);
+};
+K.fish = fishNew;
+
+
 export default K;
