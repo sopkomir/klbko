@@ -10,3 +10,7 @@ Pri každej scéne s prevzatou ilustráciou sa pod obrázkom zobrazuje uvedenie 
 servier-pluca.svg (healthy-lung), servier-nosova-dutina.svg (nasal-cavity), servier-srdce-pluca.svg (pulmonary-circulation), servier-pecen.svg (liver), servier-crevo.svg (intestine), servier-mozog.svg (brain-1), servier-ucho.svg (ear).
 
 | kostra-ladyofhats.svg, kostra-rameno.svg, kostra-predlaktie.svg | Wikimedia Commons, Human_skeleton_front_en.svg | Mariana Ruiz Villarreal (LadyofHats) | voľné dielo (public domain) | odstránené popisky, štýly prevedené na atribúty, ruka vyňatá na priblíženie, svaly dokreslené v Klbku |
+
+DBCLS (TogoTV, dbcls.rois.ac.jp), cez Bioicons, licencia CC BY 4.0, triedy prevedené na atribúty a zmenšené nástrojom svgo:
+dbcls-ant.svg, dbcls-common-house-spider.svg, dbcls-japanese-earthworm.svg, dbcls-common-carp.svg, dbcls-lizard-reptile-anole.svg, dbcls-african-clawed-frog.svg, dbcls-crow.svg, dbcls-mouse.svg, dbcls-western-honey-bee.svg.
+Servier (CC BY 3.0): servier-slimak.svg (snail), servier-oblicka.svg (kidney-1), servier-mechur.svg (bladder), servier-oko.svg (eye-crosssection), servier-mozog-2.svg (brain-2).

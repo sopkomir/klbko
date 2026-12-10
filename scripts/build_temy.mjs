@@ -32,7 +32,8 @@ const topics = [];
 // zvuky k už hotovým témam (id témy → { popiska: zvuk })
 const ZVUKY = (await import(pathToFileURL(path.join(dir, 'zvuky-tem.mjs')).href)).default;
 // prerobené scény z knižnice kresieb
-const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-kniznica.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-mapy.mjs')).href)).default };
+const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-kniznica.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-mapy.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-zvierata.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-opravy.mjs')).href)).default };
+const BODY = (await import(pathToFileURL(path.join(dir, 'body-opravy.mjs')).href)).default;
 for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort()) {
   const list = (await import(pathToFileURL(path.join(dir, f)).href)).default;
   for (const t of list) {
@@ -41,6 +42,7 @@ for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort())
       t.forms.scene = { ...t.forms.scene, svg: nova.svg, ...(nova.credit ? { credit: nova.credit } : {}) };
       for (const [name, [x, y]] of Object.entries(nova.pts || {})) { const p = t.forms.scene.points.find(q => q.t === name); if (!p) errs.push(`${f}:${t.id}: nová scéna posúva neznámy bod ${name}`); else Object.assign(p, { x, y }); }
     }
+    if (BODY[t.id] && t.forms?.scene) for (const [name, [x, y]] of Object.entries(BODY[t.id])) { const p = t.forms.scene.points.find(q => q.t === name); if (!p) errs.push(`${f}:${t.id}: oprava bodu ${name} – bod neexistuje`); else Object.assign(p, { x, y }); }
     const at = `${f}:${t.id}`;
     for (const k of ['id', 'title', 'subject', 'grade', 'kind', 'rec', 'why', 'alts', 'std', 'method', 'guide', 'forms']) if (t[k] === undefined) errs.push(`${at}: chýba ${k}`);
     if (!KIND[t.kind]) errs.push(`${at}: zlý kind ${t.kind}`);

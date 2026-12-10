@@ -87,3 +87,27 @@ export const mapaSE = (id, o = {}) => {
 };
 export const capital = (at, lon, lat) => { const [x, y] = at(lon, lat); return `<g transform="translate(${x} ${y})"><circle r="11" fill="#fff" stroke="#37474f" stroke-width="3"/><circle r="5" fill="#c62828"/></g>`; };
 export const sk = (o) => svg(o);
+
+/* ---------- Európa (Lambertova azimutálna projekcia, body sú už premietnuté v GEO.eu) ---------- */
+const EUR = 'ALB AND AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA KOS LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU SMR SRB SVK SVN SWE UKR VAT RUS'.split(' ');
+const PAL = ['#f6d6a8', '#cfe5b4', '#c8dcf2', '#f2c9cf', '#e2d3f1', '#fbe7a6', '#bfe3dc', '#f6cdb2'];
+export const EU_BODY = GEO.eu.body;
+// pohoria ako rad kopcov pozdĺž lomenej čiary
+export const horyEU = () => Object.values(GEO.eu.hory).map(pts => { let o = `<path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="#b58a5c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/>`;
+  for (let i = 0; i < pts.length - 1; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 20));
+    for (let j = 0; j < n; j++) { const x = Math.round(a + (c - a) * j / n), y = Math.round(b + (d - b) * j / n), h = 9 + ((i * 7 + j * 3) % 3) * 3, x0 = x + ((j % 2) ? 3 : -3);
+      o += `<path d="M${x - h * 0.8} ${y}L${x} ${y - h}L${x + h * 0.8} ${y}z" fill="#a1764a"/><path d="M${x - h * 0.8} ${y}L${x} ${y - h}L${x - h * 0.1} ${y}z" fill="#dcc196"/>`; } }
+  return o; }).join('');
+/** o.zvyrazni = { ISO3: farba }, o.rieky, o.mesta (hlavné mestá), o.extra */
+export const mapaEU = (id, o = {}) => {
+  const G = GEO.eu;
+  const fill = (k, i) => (o.zvyrazni && o.zvyrazni[k]) || (k === 'RUS' ? '#f1e6d6' : EUR.includes(k) ? (o.jednotna || PAL[i % PAL.length]) : '#e7e2d6');
+  return `<defs>${lg(id + 'b', '#cfe6f5', '#a9d2ee')}</defs><rect width="1200" height="640" fill="url(#${id}b)"/>`
+    + `<g stroke="#b9d7ec" stroke-width="1.500" fill="none" opacity=".7">${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M0 ${60 + i * 90}Q600 ${30 + i * 90} 1200 ${60 + i * 90}"/>`).join('')}</g>`
+    + Object.entries(G.staty).map(([k, d]) => `<path d="${d}" fill="#4a5a6a" opacity=".12" transform="translate(4 6)"/>`).join('')
+    + Object.entries(G.staty).map(([k, d], i) => `<path d="${d}" fill="${fill(k, i)}" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/>`).join('')
+    + (o.rieky === false ? '' : `<g fill="none" stroke="#3f8fd8" stroke-width="2.600" stroke-linecap="round">${Object.values(G.rieky).map(d => `<path d="${d}"/>`).join('')}</g>`)
+    + `<path d="${G.rieky.dunaj}" fill="none" stroke="#bfe0ff" stroke-width="1.600" stroke-dasharray="8 12"><animate attributeName="stroke-dashoffset" values="0;-40" dur="2.500s" repeatCount="indefinite"/></path>`
+    + (o.mesta === false ? '' : `<g>${Object.entries(G.mesta).filter(([k]) => EUR.includes(k)).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="${k === 'SVK' ? 6 : 4}" fill="${k === 'SVK' ? '#c62828' : '#37474f'}" stroke="#fff" stroke-width="2"/>`).join('')}</g>`)
+    + (o.extra || '') + rose(64, 70);
+};
