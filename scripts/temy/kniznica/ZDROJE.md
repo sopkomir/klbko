@@ -19,3 +19,4 @@ Servier (CC BY 3.0): servier-slimak.svg (snail), servier-oblicka.svg (kidney-1),
 - Zdroj: https://github.com/microsoft/fluentui-emoji, licencia MIT, © Microsoft Corporation.
 - Súbory v `scripts/temy/fluent/` (zmenšené cez svgo). Použité v scénach Zmysly, Moje telo, Prvá pomoc
   a ako lesné zvieratá v knižnici kresieb (srnka, zajac, myš, jež, sova, veverička – `kresby.mjs`).
+  Od 12. 12. aj v scénach dávky 11 (`sceny-davka11.mjs`): lúka, živiny, múzeum, tvary, dom, záhrada, budík a ďalšie.

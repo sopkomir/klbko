@@ -78,4 +78,15 @@ const europaPovrch = scene(mapaEU('mv', { jednotna: '#e3edcc', mesta: false }) +
 const CAP = { Londýn: 'GBR', Paríž: 'FRA', Madrid: 'ESP', Lisabon: 'PRT', Rím: 'ITA', Berlín: 'DEU', Varšava: 'POL', Atény: 'GRC', Štokholm: 'SWE', Oslo: 'NOR', Helsinki: 'FIN', Kyjev: 'UKR', Bratislava: 'SVK' };
 const europaMesta = scene(mapaEU('mc', { zvyrazni: { SVK: '#f9a825' } }), Object.fromEntries(Object.entries(CAP).map(([n, k]) => { const [x, y] = GEO.eu.mesta[k]; return [n, [Math.round(x / 12 * 10) / 10, Math.round(y / 6.4 * 10) / 10]]; })));
 
-export default { 'kraje-slovenska': kraje, 'rieky-slovenska': rieky, 'unesco-slovensko': unesco, 'pohoria-slovenska': pohoria, 'narodne-parky': parky, 'hrady-slovenska': hrady, 'jaskyne-slovenska': jaskyne, 'susedne-staty': susedia, 'europa-staty': europaStaty, 'europa-povrch': europaPovrch, 'europa-mesta': europaMesta };
+/* Kelti a Rimania (12. 12.) */
+const fort = (lon, lat) => { const [x, y] = at(lon, lat); return `<g transform="translate(${x} ${y})"><rect x="-13" y="-13" width="26" height="26" rx="3" fill="#c62828" stroke="#fff" stroke-width="3"/><path d="M-13 -13v-5h6v5M-3 -13v-5h6v5M7 -13v-5h6v5" fill="#c62828" stroke="#fff" stroke-width="2"/></g>`; };
+const oppid = (lon, lat) => { const [x, y] = at(lon, lat); return `<g transform="translate(${x} ${y})"><circle r="15" fill="#2e7d32" stroke="#fff" stroke-width="3"/><circle r="7" fill="none" stroke="#c8e6c9" stroke-width="3"/></g>`; };
+const tablet = (lon, lat) => { const [x, y] = at(lon, lat); return `<g transform="translate(${x} ${y})"><rect x="-14" y="-17" width="28" height="34" rx="4" fill="#9e9e9e" stroke="#fff" stroke-width="3"/><path d="M-8 -8h16M-8 0h16M-8 8h10" stroke="#fff" stroke-width="2.500"/></g>`; };
+const KR = [['Bratislavské oppidum', 17.11, 48.14, 200, 395], ['Devín', 16.98, 48.17, 60, 300], ['Gerulata', 17.17, 48.06, 150, 530], ['Carnuntum', 16.86, 48.11, 40, 605]];
+const krL = leads(at, KR);
+const kelti = scene(mapaSK('mk', { husto: 0.55, mesta: false, extra:
+  `<path d="${GEO.sk.rieky.dunaj}" stroke="#c62828" stroke-width="8" fill="none" stroke-dasharray="16 12" transform="translate(0 9)" opacity=".85"><animate attributeName="stroke-dashoffset" values="0;-56" dur="2s" repeatCount="indefinite"/></path>` }) +
+  oppid(17.11, 48.14) + oppid(16.98, 48.17) + oppid(19.43, 49.14) + fort(17.17, 48.06) + fort(18.23, 47.76) + fort(16.86, 48.11) + tablet(18.04, 48.89) + pulse(18.04, 48.89, '#616161') + krL.svg,
+  { ...krL.pts, Havránok: P(19.43, 49.14), 'Limes Romanus': P(18.72, 47.8), Kelemantia: P(18.23, 47.76), Laugaricio: P(18.04, 48.89) });
+
+export default { 'kelti-rimania': kelti, 'kraje-slovenska': kraje, 'rieky-slovenska': rieky, 'unesco-slovensko': unesco, 'pohoria-slovenska': pohoria, 'narodne-parky': parky, 'hrady-slovenska': hrady, 'jaskyne-slovenska': jaskyne, 'susedne-staty': susedia, 'europa-staty': europaStaty, 'europa-povrch': europaPovrch, 'europa-mesta': europaMesta };

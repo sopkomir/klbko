@@ -32,7 +32,7 @@ const topics = [];
 // zvuky k už hotovým témam (id témy → { popiska: zvuk })
 const ZVUKY = (await import(pathToFileURL(path.join(dir, 'zvuky-tem.mjs')).href)).default;
 // prerobené scény z knižnice kresieb
-const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-kniznica.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-mapy.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-zvierata.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-opravy.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo3.mjs')).href)).default };
+const NOVE = { ...(await import(pathToFileURL(path.join(dir, 'sceny-nove.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-nove-2.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-kniznica.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-mapy.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-zvierata.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-opravy.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-telo3.mjs')).href)).default, ...(await import(pathToFileURL(path.join(dir, 'sceny-davka11.mjs')).href)).default };
 const BODY = (await import(pathToFileURL(path.join(dir, 'body-opravy.mjs')).href)).default;
 for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort()) {
   const list = (await import(pathToFileURL(path.join(dir, f)).href)).default;
@@ -84,6 +84,7 @@ for (const f of fs.readdirSync(dir).filter(f => /^\d+-.*\.mjs$/.test(f)).sort())
       }
     }
     if (topics.some(x => x.id === t.id)) errs.push(`${at}: duplicitné id`);
+    if (topics.some(x => x.title === t.title)) errs.push(`${at}: duplicitný názov ${t.title} (vyhľadávanie by ukázalo dve rovnaké karty)`);
     topics.push(t);
   }
 }

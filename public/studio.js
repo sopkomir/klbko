@@ -64,7 +64,7 @@ const F=Object.fromEntries(FORMS.map(f=>[f.id,f]));
 const KIND={pojmy:{n:'pojmy a vzťahy',f:'mind'},chrono:{n:'chronológia',f:'timeline'},porovnanie:{n:'porovnanie',f:'venn'},pricina:{n:'príčiny a následky',f:'fish'},proces:{n:'proces, cyklus',f:'cycle'},hierarchia:{n:'hierarchia',f:'tree'}};
 const GOALS=[['vyklad','Výklad nového učiva'],['aktivacia','Aktivácia na začiatku hodiny'],['fixacia','Fixácia'],['opakovanie','Opakovanie'],['projekt','Projektová práca']];
 const SUBJECTS=['Materská škola','Človek a príroda','Človek a spoločnosť','Slovenský jazyk a literatúra','Matematika','Informatika','Biológia','Fyzika','Chémia','Dejepis','Geografia','Občianska náuka','Cudzí jazyk','Hudobná výchova','Výtvarná výchova','Človek a svet práce','Telesná a športová výchova'];
-const LEVELS=[[1,'Základ'],[2,'Rozšírenie'],[3,'Výzva'],[4,'Zjednodušená (ŠVVP)']];
+const LEVELS=[[1,'Základ'],[2,'Rozšírenie'],[3,'Výzva'],[4,'Zjednodušená']];
 const gL=g=>+g===0?'materská škola':g+'. ročník';
 const MS_SVP='https://www.minedu.sk/data/att/190/21698.2320f3.pdf';
 const cycleOf=g=>g<=3?'1. cyklus':g<=5?'2. cyklus':'3. cyklus';
@@ -203,7 +203,7 @@ function node(item,ctx,cls='',hue){
  const n=el('div',{class:'n '+cls,'data-k':item.t});if(hue!=null)n.style.setProperty('--c',W(hue));
  if(item.ic&&(lv===4||ctx.icons!==false))n.append(ic(item.ic));
  n.append(el('div',{class:'tx'},detail?el('b',{},txt(item,lv)):txt(item,lv),detail?el('small',{},item.d):null));
- if(ctx.hide&&!cls.includes('keep')){n.classList.add('hid');n.dataset.word=txt(item,lv);if(!ctx.sheet){n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label','Odkryť skrytý uzol');const open=()=>{n.classList.remove('hid');n.removeAttribute('role');n.tabIndex=-1};n.addEventListener('click',open);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}}
+ if(ctx.hide&&!cls.includes('keep')){n.classList.add('hid');n.dataset.word=txt(item,lv);if(!ctx.sheet){n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label','Odkryť skrytý pojem');const open=()=>{n.classList.remove('hid');n.removeAttribute('role');n.tabIndex=-1};n.addEventListener('click',open);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}}
  return n;
 }
 /* ---------- animovaná scéna od AI ---------- */
@@ -927,12 +927,12 @@ function paintBrief(){
  for(const b of document.querySelectorAll('#samples .chip'))b.setAttribute('aria-pressed',b.dataset.k===S.key);
 }
 function paintRail(){
- const r=$('#rail'),rec=recOf(S.topic);r.replaceChildren(...FORMS.filter(f=>(f.id!=='pics'&&f.id!=='sim')||S.topic.forms[f.id]).map(f=>{const has=!!S.topic.forms[f.id];
-  return el('button',{type:'button',class:(has?'':'none ')+(f.id===rec?'rec':''),'aria-pressed':String(S.form===f.id),title:has?f.n:f.n+': pripraví AI',onclick(){S.form=f.id;paintAll()}},ic(f.ic,''),f.n)}));
+ const r=$('#rail'),rec=recOf(S.topic);r.replaceChildren(...FORMS.filter(f=>(f.id!=='pics'&&f.id!=='sim')||S.topic.forms[f.id]).sort((a,b)=>(S.topic.forms[a.id]?0:1)-(S.topic.forms[b.id]?0:1)).map(f=>{const has=!!S.topic.forms[f.id];
+  return el('button',{type:'button',class:(has?'':'none ')+(f.id===rec?'rec':''),'aria-pressed':String(S.form===f.id),title:has?f.n:f.n+': túto podobu pripraví AI, trvá to asi minútu',onclick(){S.form=f.id;paintAll()}},ic(f.ic,''),f.n)}));
 }
 function paintLevels(){
- $('#levels').replaceChildren(...LEVELS.map(([v,n])=>el('button',{type:'button','aria-pressed':String(S.level===v),onclick(){S.level=v;paintAll()}},n)));
- const h=$('#hideBtn');h.replaceChildren(ic('eye',''),S.hide?'Ukázať všetko':S.form==='sim'?'Skryť výsledky':'Skryť uzly');h.setAttribute('aria-pressed',String(S.hide));
+ $('#levels').replaceChildren(...LEVELS.map(([v,n])=>el('button',{type:'button','aria-pressed':String(S.level===v),title:v===4?'Zjednodušená úroveň pre žiakov so ŠVVP':null,onclick(){S.level=v;paintAll()}},n)));
+ const h=$('#hideBtn');h.replaceChildren(ic('eye',''),S.hide?'Ukázať všetko':S.form==='sim'?'Skryť výsledky':'Zakryť pojmy');h.setAttribute('aria-pressed',String(S.hide));
  const can=['cards','quiz','vvn'].includes(S.form);h.disabled=can;h.title=can?'Táto podoba už pracuje s odkrývaním sama.':'';
 }
 function flipSnap(){const m=new Map();document.querySelectorAll('#canvas .n[data-k]').forEach(n=>{if(!m.has(n.dataset.k))m.set(n.dataset.k,n.getBoundingClientRect())});return m}
@@ -950,7 +950,7 @@ function paintCanvas(){
  const w=Math.max(200,c.clientWidth-36);
  if(S.hide&&S.form==='pics')head.push(el('div',{class:'note-hide'},'Popisky sú skryté. Deti hádajú, čo je na obrázku.'));
  else if(S.hide&&S.form==='sim')head.push(el('div',{class:'note-hide'},'Výsledky sú skryté. Žiaci najprv odhadnú, potom ich odkryjete.'));
- else if(S.hide&&!['cards','quiz','vvn'].includes(S.form))head.push(el('div',{class:'note-hide'},'Ťuknite na uzol a odkryte ho.'));
+ else if(S.hide&&!['cards','quiz','vvn'].includes(S.form))head.push(el('div',{class:'note-hide'},'Ťuknite na pojem a odkryte ho.'));
  const tg=[];if(isMS()&&canSpeak())tg.push(speakToggle());if(S.topic.snd&&['scene','pics','cycle','timeline','mind','tree'].includes(S.form))tg.push(sndToggle());if(tg.length)head.push(tg.length>1?el('div',{class:'tgrow'},tg):tg[0]);
  const body=renderForm(S.form,data,{level:S.level,hide:S.hide,width:w});c.replaceChildren(...head,body);
  if(S.topic.snd){const bar=sndMark(body);if(bar)body.before(bar)}
@@ -1028,7 +1028,7 @@ function openBoard(auto){
   const out=renderForm(S.form,data,{level:S.level,hide,width:Math.max(stage.clientWidth,window.innerWidth-40)});stage.replaceChildren(out);
   nodes=[...stage.querySelectorAll('.n:not(.keep)')];if(reset)step=0;apply();requestAnimationFrame(()=>fitWords(stage));if(!nodes.length)cap.hidden=true;[playB,prevB,nextB,count,showAll].forEach(x=>x.hidden=!nodes.length)}
  const prevB=el('button',{class:'btn',type:'button',onclick(){if(step>0){step--;apply()}}},'Späť');
- const nextB=el('button',{class:'btn main',type:'button',onclick(){if(step<nodes.length){step++;apply()}}},'Ďalší uzol');
+ const nextB=el('button',{class:'btn main',type:'button',onclick(){if(step<nodes.length){step++;apply()}}},'Ďalší krok');
  const playB=el('button',{class:'btn',type:'button'},'Prehrať');
  const tick=()=>{if(step<nodes.length){step++;apply()}else stop()};
  function play(){if(step>=nodes.length){step=0;apply()}clearInterval(timer);timer=setInterval(tick,2600);tick();playB.textContent='Pozastaviť';playB.classList.add('main')}
@@ -1089,8 +1089,8 @@ const base=()=>({title:S.topic.title,subject:S.topic.subject,grade:S.topic.grade
 const clone=o=>JSON.parse(JSON.stringify(o));
 function openLibTopic(L,notes,adapted,note){
  const t={...clone(L),notes:notes||''};if(adapted){t.forms[adapted.form]=adapted.data;if(adapted.tips?.length)t.guide={...(t.guide||{}),tips:adapted.tips}}
- S.key='kniznica';S.topic=t;savedId=null;dirty=true;S.form=recOf(t);if(!t.forms[S.form])S.form=t.rec;S.hide=false;paintAll();
- const msg=note||(adapted?'Pripravenú tému som upravil podľa vašich poznámok. Rady pre vašu triedu sú v Sprievodcovi hodinou.':'');setTimeout(()=>setStatus(msg,!!note),0);markDirty()}
+ S.key='kniznica';S.topic=t;savedId=null;dirty=!!(adapted||notes);S.form=recOf(t);if(!t.forms[S.form])S.form=t.rec;S.hide=false;paintAll();
+ const msg=note||(adapted?'Pripravenú tému som upravil podľa vašich poznámok. Rady pre vašu triedu sú v Sprievodcovi hodinou.':'');setTimeout(()=>setStatus(msg,!!note),0);if(dirty)markDirty();else $('#saveBtn')?.classList.remove('main')}
 function genTopic(title,subject,grade,notes){
  ask({type:'topic',title,subject,grade,notes},v=>{if(v.library){openLibTopic(v.library,notes,v.adapted,v.note);return}const f=v.form;if(f==='timeline'&&subject==='Dejepis')v.data.scene='morava';
   const t={title,subject,grade,notes,kind:v.kind,why:{[f]:v.why},alts:v.alts,picked:v.standards,method:null,forms:{[f]:v.data}};
@@ -1300,7 +1300,7 @@ function openCatalog(){
 /* ---------- úvod: katalóg tém a prepínanie obrazoviek ---------- */
 let HOME_READY=false,homeScroll=0;
 const STAGES=[['all','Všetky',()=>true],['ms','Materská škola',g=>g===0],['1','1. – 4. ročník',g=>g>=1&&g<=4],['5','5. – 9. ročník',g=>g>=5]];
-const HS={stage:'all',sub:'',q:'',all:false};
+const HS={stage:'all',sub:'',q:'',all:false,gr:0};
 try{HS.stage=localStorage.getItem('klbko-stupen')||'all'}catch(e){}
 const foldT=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function go(mode){const b=document.body;if(mode==='topic'&&b.classList.contains('home'))homeScroll=scrollY;b.classList.toggle('home',mode==='home');b.classList.toggle('topic',mode==='topic');
@@ -1318,12 +1318,16 @@ function card(x){const meta=x.grade===0?'Materská škola':x.grade+'. ročník �
   el('b',{},x.title),el('small',{},meta),tags.length?el('span',{class:'tags'},...tags.map(t=>el('i',{},t))):'')}
 function paintHome(){if(!$('#home'))return;
  const all=libAll(),q=foldT(HS.q.trim()),st=STAGES.find(x=>x[0]===HS.stage)||STAGES[0];
- $('#stages').replaceChildren(...STAGES.map(([k,n,f])=>el('button',{type:'button',class:'stage','aria-pressed':String(k===HS.stage&&!q),onclick:()=>{HS.stage=k;HS.sub='';HS.q='';HS.all=false;$('#homeQ').value='';try{localStorage.setItem('klbko-stupen',k)}catch(e){}paintHome()}},n,el('small',{},String(all.filter(x=>f(x.grade)).length)))));
- const inStage=all.filter(x=>st[2](x.grade)),subs=[...new Set(inStage.map(x=>x.subject))].filter(s=>s!=='Materská škola');
+ $('#stages').replaceChildren(...STAGES.map(([k,n,f])=>el('button',{type:'button',class:'stage','aria-pressed':String(k===HS.stage&&!q),onclick:()=>{HS.stage=k;HS.sub='';HS.gr=0;HS.q='';HS.all=false;$('#homeQ').value='';try{localStorage.setItem('klbko-stupen',k)}catch(e){}paintHome()}},n,el('small',{},String(all.filter(x=>f(x.grade)).length)))));
+ const grs=[...new Set(all.filter(x=>st[2](x.grade)).map(x=>x.grade))].sort((a,b)=>a-b);if(!grs.includes(HS.gr))HS.gr=0;
+ const gw=$('#homeGrades');if(gw){gw.hidden=!!q||HS.stage==='all'||HS.stage==='ms'||grs.length<2;gw.replaceChildren(el('button',{type:'button',class:'chip','aria-pressed':String(!HS.gr),onclick:()=>{HS.gr=0;HS.sub='';HS.all=false;paintHome()}},'Všetky ročníky'),...grs.map(g=>el('button',{type:'button',class:'chip','aria-pressed':String(HS.gr===g),onclick:()=>{HS.gr=g;HS.sub='';HS.all=false;paintHome()}},g+'. ročník')))}
+ const inStage=all.filter(x=>st[2](x.grade)&&(!HS.gr||x.grade===HS.gr)),subs=[...new Set(inStage.map(x=>x.subject))].filter(s=>s!=='Materská škola');
  $('#homeSubs').hidden=!!q||subs.length<2;
  $('#homeSubs').replaceChildren(el('button',{type:'button',class:'chip','aria-pressed':String(!HS.sub),onclick:()=>{HS.sub='';HS.all=false;paintHome()}},'Všetky predmety'),...subs.map(s=>el('button',{type:'button',class:'chip','aria-pressed':String(HS.sub===s),onclick:()=>{HS.sub=s;HS.all=false;paintHome()}},s)));
  let list=q?all.filter(x=>{const h=foldT([x.title,...(x.aka||[]),x.subject].join(' '));return q.split(/\s+/).every(w=>h.includes(w))}):inStage.filter(x=>!HS.sub||x.subject===HS.sub);
  list=list.slice().sort((a,b)=>(b.demo?1:0)-(a.demo?1:0)||a.grade-b.grade||a.title.localeCompare(b.title,'sk'));
+ if(!q&&HS.stage==='all'&&!HS.sub){const rk=new Map(),c={};for(const x of list){if(x.demo)continue;const k=(x.sc?'s':'n')+x.grade;c[k]=(c[k]||0)+1;rk.set(x,(x.sc?0:1000)+c[k])}
+  list.sort((a,b)=>(b.demo?1:0)-(a.demo?1:0)||(rk.get(a)||0)-(rk.get(b)||0)||a.grade-b.grade)}
  const N=list.length,LIM=q||HS.all?N:24;
  $('#homeCount').textContent=q?(N?`Výsledky pre „${HS.q.trim()}“: ${N}`:''):'';
  const cards=list.slice(0,LIM).map(card);

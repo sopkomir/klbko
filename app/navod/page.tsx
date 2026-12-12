@@ -18,7 +18,7 @@ const TOOLS: [string, string][] = [
   ['Cieľ hodiny', 'Podľa cieľa Klbko odporučí podobu: pri výklade napríklad animáciu alebo mapu, pri opakovaní kartičky, pri aktivácii tabuľku VVN.'],
   ['Úrovne', 'Základ, Rozšírenie a Výzva pridávajú alebo uberajú obsah. Pomôcka sa prispôsobí bez prepisovania.'],
   ['Zjednodušená (ŠVVP)', 'Krátke vety a bežné slová pre žiakov so špeciálnymi výchovno-vzdelávacími potrebami. Môžete ju dať aj žiakom, ktorí ešte dobre nečítajú po slovensky.'],
-  ['Skryť uzly', 'Časti pomôcky sa zakryjú a odkrývate ich ťuknutím. Výborné na tipovanie a opakovanie.'],
+  ['Zakryť pojmy', 'Časti pomôcky sa zakryjú a odkrývate ich ťuknutím. Výborné na tipovanie a opakovanie.'],
   ['Na tabuľu', 'Pomôcka na celú obrazovku interaktívnej tabule alebo projektora, s veľkým písmom.'],
   ['Zahraj sa', 'Žiaci triedia kartičky do skupín, zoraďujú kroky alebo spájajú otázky s odpoveďami. Ťukaním alebo ťahaním prstom, na tablete aj na interaktívnej tabuli. Hra vychádza z práve otvorenej podoby a úrovne.'],
   ['Prehrať', 'Tabuľa odkrýva pomôcku krok za krokom s popisom. Hodí sa na pokojný výklad.'],
@@ -26,7 +26,7 @@ const TOOLS: [string, string][] = [
   ['Tlač', 'Pracovný list s doplňovaním, kľúč riešení a metodický list pre vás. Uložíte ho aj ako PDF.'],
   ['Uložiť a Moje prípravy', 'Prípravu uložíte a dostanete odkaz, ktorým ju otvoríte aj na inom zariadení. Zoznam príprav je v tomto prehliadači. Uložená príprava ostáva na webe, kým ju v Mojich prípravách nezmažete. Potom prestanú fungovať aj odkazy a QR kódy pre žiakov. Poznámky o triede sa na web neukladajú, ostávajú len vo vašom prehliadači.'],
   ['Farby obrázka', 'Pri animácii zmeníte farby jedným klikom, napríklad pre lepší kontrast na projektore.'],
-  ['Zvuky', 'Pri témach s ikonou reproduktora ťuknite na popisku, obrázok alebo uzol a zaznie hudobný nástroj, zvuk z prírody alebo okolia. Tlačidlo „Vypočuť všetky po rade“ prehrá zvuky jeden za druhým. Zvuky sa dajú vypnúť prepínačom nad pomôckou. Nástroje sú nahrávky tónov zo sady MusyngKite (midi-js-soundfonts, licencia CC BY-SA 3.0), zvuky prírody a sirény sú zjednodušené napodobneniny.'],
+  ['Zvuky', 'Pri témach s ikonou reproduktora ťuknite na popisku alebo obrázok a zaznie hudobný nástroj, zvuk z prírody alebo okolia. Tlačidlo „Vypočuť všetky po rade“ prehrá zvuky jeden za druhým. Zvuky sa dajú vypnúť prepínačom nad pomôckou. Nástroje sú nahrávky tónov zo sady MusyngKite (midi-js-soundfonts, licencia CC BY-SA 3.0), zvuky prírody a sirény sú zjednodušené napodobneniny.'],
   ['Hudobné simulácie', 'Klaviatúra so zápisom do notovej osnovy, rytmický stroj s taktom, tempom a dynamikou, test sluchu a digitálny zvuk so vzorkovaním. Nájdete ich v podobe Simulácia pri hudobných témach a pri téme Ucho a sluch.'],
   ['Sprievodca hodinou', 'Téma za minútu, priebeh hodiny s vetami, ktoré môžete povedať, časté omyly žiakov a odpovede na ich otázky.'],
   ['Štandardy ŠVP', 'Výkonové a obsahové štandardy ŠVP 2023 aj 2015, ku ktorým téma patrí, s odkazom na stranu v dokumente.'],
@@ -34,7 +34,7 @@ const TOOLS: [string, string][] = [
 
 const NUDA: [string, string][] = [
   ['Začnite otázkou, nie definíciou', 'Každý Sprievodca hodinou začína otázkou alebo malým pokusom. Zvedavosť je najlepší začiatok.'],
-  ['Nechajte žiakov predpovedať', 'Skryte uzly alebo spustite Prehrať a pred každým krokom sa pýtajte: čo bude ďalej? Žiak, ktorý tipuje, sa nenudí.'],
+  ['Nechajte žiakov predpovedať', 'Zakryte pojmy alebo spustite Prehrať a pred každým krokom sa pýtajte: čo bude ďalej? Žiak, ktorý tipuje, sa nenudí.'],
   ['Striedajte činnosti', 'Plán hodiny strieda výklad, prácu vo dvojiciach a overenie zhruba po 10 až 15 minútach.'],
   ['Ukážte, nielen povedzte', 'Animácia a obraz spolu so slovom pomáhajú pochopeniu aj zapamätaniu.'],
   ['Nech si žiaci vybavujú, nielen čítajú', 'Kartičky a kvíz sú krátke a dajú sa opakovať aj na začiatku ďalšej hodiny.'],
