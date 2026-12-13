@@ -2,6 +2,7 @@
 // Hranice, rieky a jazerá: Natural Earth (voľné dielo), mapy-geo.mjs. Pohoria, nížiny, mestá a Poprad zadané súradnicami.
 import { GEO } from './mapy-geo.mjs';
 import { svg, rg, lg } from './sceny-pomocne.mjs';
+import { F } from './kresby.mjs';
 
 const mk = ([lon0, lat0, S]) => { const k = Math.cos(lat0 * Math.PI / 180); return (lon, lat) => [Math.round(600 + (lon - lon0) * k * S), Math.round(320 - (lat - lat0) * S)]; };
 export const atSK = mk(GEO.sk.proj), atSE = mk(GEO.se.proj);
@@ -53,13 +54,24 @@ const range = (at, [, lon, lat, a, b, ang, v], dens = 1) => {
 const rose = (x, y) => `<g transform="translate(${x} ${y})"><circle r="34" fill="#fffdf6" stroke="#b9a27c" stroke-width="3"/><path d="M0 -28L8 0L0 28L-8 0z" fill="#8d6e4a"/><path d="M0 -28L8 0H-8z" fill="#c62828"/><path d="M-28 0L0 -6L28 0L0 6z" fill="#d7c5a8"/><circle r="4" fill="#fff"/></g>`;
 
 /** Podklad Slovenska. o.kraje = farby krajov, o.relief, o.rieky, o.mesta, o.extra */
+export const TEMY_MAP = {
+  voda: { bg: ['#d4ebf9', '#bcdcf2'], land: ['#f1f6ee', '#e2ecdc'], okolie: '#e9eef0', okS: '#c9d4da', border: '#5b7b8f', grid: '#b5d3e8', znak: 'water_wave', ram: '#3f8fd8' },
+  zlato: { bg: ['#fbf3df', '#f3e3bd'], land: ['#fff8e6', '#f1e2bb'], okolie: '#f4ecd9', okS: '#dcc9a0', border: '#a0773a', grid: '#ead7ad', znak: 'classical_building', ram: '#c9a227' },
+  hory: { bg: ['#e4ecf2', '#cfdce6'], land: ['#e6efd7', '#d2e0b9'], okolie: '#ebe8e0', okS: '#cfc8b8', border: '#6b5a44', grid: '#c4d4e0', znak: 'mountain', ram: '#8d6e63' },
+  les: { bg: ['#e5f1e3', '#d3e6cf'], land: ['#d6ebc4', '#b9d89e'], okolie: '#ebeee0', okS: '#c9d1b8', border: '#4f6b3a', grid: '#c3dbbd', znak: 'national_park', ram: '#2e7d32' },
+  pergamen: { bg: ['#f3e7cf', '#e6d2ab'], land: ['#f6ecd2', '#e8d6ad'], okolie: '#efe3c8', okS: '#d6c19a', border: '#7a5a32', grid: '#d9c39c', znak: 'castle', ram: '#8d5a2b' },
+  podzemie: { bg: ['#3e3128', '#2b221c'], land: ['#e2d2b2', '#cbb48c'], okolie: '#56473a', okS: '#6d5a48', border: '#3b2d22', grid: '#4e4034', znak: 'bat', ram: '#a1887f' },
+  antika: { bg: ['#efe0c2', '#dcc59a'], land: ['#f2e4c4', '#e0c99b'], okolie: '#e8d6b0', okS: '#cdb48a', border: '#6d4c2a', grid: '#cdb48a', znak: 'shield', ram: '#8d3b2b' },
+};
+// medailón s ilustráciou Fluent Emoji (MIT) v pravom hornom rohu, odlíši mapy na prvý pohľad
+export const znak = (name, c) => `<g><circle cx="1124" cy="566" r="54" fill="#fff" stroke="${c}" stroke-width="5"/><circle cx="1124" cy="566" r="46" fill="none" stroke="${c}" stroke-width="1.500" stroke-dasharray="3 5" opacity=".7"/>${F(name, 1124, 566, 66, { a: 'bob', amp: -3, dur: 3 })}</g>`;
 export const mapaSK = (id, o = {}) => {
-  seed = 7; const at = atSK, G = GEO.sk;
-  const defs = `<defs>${lg(id + 'b', '#eaf3f8', '#d9e8f1')}${lg(id + 'l', '#e3f0cf', '#cfe3b2')}${rg(id + 'm', '#b48a5a', '#d9c4a0')}`
+  seed = 7; const at = atSK, G = GEO.sk, T = TEMY_MAP[o.tema] || {};
+  const defs = `<defs>${lg(id + 'b', ...(T.bg || ['#eaf3f8', '#d9e8f1']))}${lg(id + 'l', ...(T.land || ['#e3f0cf', '#cfe3b2']))}${rg(id + 'm', '#b48a5a', '#d9c4a0')}`
     + `<radialGradient id="${id}n"><stop offset="0" stop-color="#bfe3a0"/><stop offset="1" stop-color="#bfe3a0" stop-opacity="0"/></radialGradient>`
     + `<radialGradient id="${id}h"><stop offset="0" stop-color="#a77b4b" stop-opacity=".55"/><stop offset="1" stop-color="#a77b4b" stop-opacity="0"/></radialGradient>`
     + `<clipPath id="${id}c"><path d="${G.land}"/></clipPath></defs>`;
-  const grid = `<g stroke="#c9dbe6" stroke-width="1.500" fill="none" opacity=".8">${[17, 18, 19, 20, 21, 22].map(l => `<path d="${line(at, [[l, 47.4], [l, 50]])}"/>`).join('')}${[48, 49].map(l => `<path d="${line(at, [[16.5, l], [23, l]])}"/>`).join('')}</g>`;
+  const grid = `<g stroke="${T.grid || '#c9dbe6'}" stroke-width="1.500" fill="none" opacity=".8">${[17, 18, 19, 20, 21, 22].map(l => `<path d="${line(at, [[l, 47.4], [l, 50]])}"/>`).join('')}${[48, 49].map(l => `<path d="${line(at, [[16.5, l], [23, l]])}"/>`).join('')}</g>`;
   const kraje = o.kraje ? Object.entries(G.kraje).map(([k, d]) => `<path d="${d}" fill="${o.kraje[k] || '#e8f1d8'}" opacity=".78"/>`).join('') : '';
   const relief = o.relief === false ? '' : `<g clip-path="url(#${id}c)">${(o.kraje ? [] : NIZINY).map(n => ell(at, n[1], n[2], n[3], n[4], n[5], `url(#${id}n)`)).join('')}${POHORIA.map(p => ell(at, p[1], p[2], p[3] * 1.25 + 0.05, p[4] * 1.6 + 0.03, p[5], `url(#${id}h)`, p[6] / 3)).join('')}</g>`
     + `<g>${POHORIA.map(p => range(at, p, o.husto || 1)).join('')}</g>`;
@@ -70,9 +82,9 @@ export const mapaSK = (id, o = {}) => {
     + `<path d="${G.rieky.dunaj}" stroke="#bfe0ff" stroke-width="2" stroke-dasharray="10 16"><animate attributeName="stroke-dashoffset" values="0;-52" dur="2.500s" repeatCount="indefinite"/></path></g>`;
   const mesta = o.mesta === false ? '' : `<g>${Object.entries(MESTA).filter(([n]) => !o.mesta || o.mesta.includes(n)).map(([n, [lo, la]]) => { const [x, y] = at(lo, la); return n === 'Bratislava' ? `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" rx="3" fill="#c62828" stroke="#fff" stroke-width="3"/>` : `<circle cx="${x}" cy="${y}" r="6.500" fill="#37474f" stroke="#fff" stroke-width="3"/>`; }).join('')}</g>`;
   return defs + `<rect width="1200" height="640" fill="url(#${id}b)"/>` + grid
-    + `<path d="${G.okolie}" fill="#efe9dc" stroke="#d3c8b3" stroke-width="2"/>`
-    + `<path d="${G.land}" fill="#5d4a2e" opacity=".18" transform="translate(7 9)"/><path d="${G.land}" fill="url(#${id}l)"/>` + kraje + relief + krajHr + `<path d="${G.land}" fill="none" stroke="#7b6a4f" stroke-width="3.500" stroke-linejoin="round"/>` + riv
-    + mesta + (o.extra || '') + (o.rose === false ? '' : rose(64, 70));
+    + `<path d="${G.okolie}" fill="${T.okolie || '#efe9dc'}" stroke="${T.okS || '#d3c8b3'}" stroke-width="2"/>`
+    + `<path d="${G.land}" fill="#5d4a2e" opacity=".18" transform="translate(7 9)"/><path d="${G.land}" fill="url(#${id}l)"/>` + kraje + relief + krajHr + `<path d="${G.land}" fill="none" stroke="${T.border || '#7b6a4f'}" stroke-width="3.500" stroke-linejoin="round"/>` + riv
+    + mesta + (o.extra || '') + (o.rose === false ? '' : rose(64, 70)) + (T.znak ? znak(T.znak, T.ram) : '');
 };
 
 /** Slovensko a susedia (stredná Európa). */
@@ -100,14 +112,14 @@ export const horyEU = () => Object.values(GEO.eu.hory).map(pts => { let o = `<pa
   return o; }).join('');
 /** o.zvyrazni = { ISO3: farba }, o.rieky, o.mesta (hlavné mestá), o.extra */
 export const mapaEU = (id, o = {}) => {
-  const G = GEO.eu;
-  const fill = (k, i) => (o.zvyrazni && o.zvyrazni[k]) || (k === 'RUS' ? '#f1e6d6' : EUR.includes(k) ? (o.jednotna || PAL[i % PAL.length]) : '#e7e2d6');
-  return `<defs>${lg(id + 'b', '#cfe6f5', '#a9d2ee')}</defs><rect width="1200" height="640" fill="url(#${id}b)"/>`
+  const G = GEO.eu, N = o.noc;
+  const fill = (k, i) => (o.zvyrazni && o.zvyrazni[k]) || (N ? (EUR.includes(k) && k !== 'RUS' ? ['#30466b', '#384f76', '#2b3f62'][i % 3] : '#26344e') : (k === 'RUS' ? '#f1e6d6' : EUR.includes(k) ? (o.jednotna || PAL[i % PAL.length]) : '#e7e2d6'));
+  return `<defs>${N ? lg(id + 'b', '#132036', '#0b1424') : lg(id + 'b', '#cfe6f5', '#a9d2ee')}</defs><rect width="1200" height="640" fill="url(#${id}b)"/>`
     + `<g stroke="#b9d7ec" stroke-width="1.500" fill="none" opacity=".7">${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M0 ${60 + i * 90}Q600 ${30 + i * 90} 1200 ${60 + i * 90}"/>`).join('')}</g>`
     + Object.entries(G.staty).map(([k, d]) => `<path d="${d}" fill="#4a5a6a" opacity=".12" transform="translate(4 6)"/>`).join('')
-    + Object.entries(G.staty).map(([k, d], i) => `<path d="${d}" fill="${fill(k, i)}" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/>`).join('')
+    + Object.entries(G.staty).map(([k, d], i) => `<path d="${d}" fill="${fill(k, i)}" stroke="${N ? '#5a7299' : '#fff'}" stroke-width="1.800" stroke-linejoin="round"/>`).join('')
     + (o.rieky === false ? '' : `<g fill="none" stroke="#3f8fd8" stroke-width="2.600" stroke-linecap="round">${Object.values(G.rieky).map(d => `<path d="${d}"/>`).join('')}</g>`)
     + `<path d="${G.rieky.dunaj}" fill="none" stroke="#bfe0ff" stroke-width="1.600" stroke-dasharray="8 12"><animate attributeName="stroke-dashoffset" values="0;-40" dur="2.500s" repeatCount="indefinite"/></path>`
     + (o.mesta === false ? '' : `<g>${Object.entries(G.mesta).filter(([k]) => EUR.includes(k)).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="${k === 'SVK' ? 6 : 4}" fill="${k === 'SVK' ? '#c62828' : '#37474f'}" stroke="#fff" stroke-width="2"/>`).join('')}</g>`)
-    + (o.extra || '') + rose(64, 70);
+    + (o.extra || '') + rose(64, 70) + (o.znak ? znak(o.znak, o.ram || '#f9a825') : '');
 };
