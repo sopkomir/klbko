@@ -21,3 +21,4 @@ Servier (CC BY 3.0): servier-slimak.svg (snail), servier-oblicka.svg (kidney-1),
   a ako lesné zvieratá v knižnici kresieb (srnka, zajac, myš, jež, sova, veverička – `kresby.mjs`).
   Od 12. 12. aj v scénach dávky 11 (`sceny-davka11.mjs`): lúka, živiny, múzeum, tvary, dom, záhrada, budík a ďalšie.
   Od 13. 12. aj medailóny máp (`mapy.mjs`, funkcia znak), scény dávky 12 (`sceny-davka12.mjs`) a prekreslené MŠ scény (`sceny-jedinecne.mjs`).
+  Od 14. 12. aj scény dávky 13 (`sceny-davka13.mjs`: povolania, plávanie, papiereň, internet…) a doplnkové animácie (`animacie-dopln.mjs`).

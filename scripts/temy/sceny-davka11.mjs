@@ -213,7 +213,7 @@ const zahrada = (() => {
     + F('red_apple', 100, 180, 56, { a: 'sway', amp: 6 }) + F('red_apple', 190, 150, 56, { a: 'sway', amp: 6, begin: 0.6 }) + F('red_apple', 150, 230, 50, { a: 'sway', amp: 5, begin: 1 })
     + `<rect x="330" y="230" width="22" height="150" fill="#795548"/><circle cx="341" cy="200" r="80" fill="#68b04d"/>` + F('pear', 310, 215, 50, { a: 'sway', amp: 6 }) + F('pear', 375, 185, 50, { a: 'sway', amp: 6, begin: 0.8 })
     // mrkva v pôde
-    + `<path d="M530 372q-20 -50 -6 -80M540 372q0 -60 10 -90M550 372q16 -40 34 -64" stroke="#43a047" stroke-width="8" fill="none" stroke-linecap="round"/>` + F('carrot', 540, 440, 130, { rot: 135 })
+    + `<path d="M530 372q-20 -50 -6 -80M540 372q0 -60 10 -90M550 372q16 -40 34 -64" stroke="#43a047" stroke-width="8" fill="none" stroke-linecap="round"/>` + F('carrot', 540, 445, 130, { rot: -45 })
     // zemiak
     + `<path d="M700 372q-30 -40 -50 -50M700 372q0 -60 10 -80M700 372q30 -30 50 -40" stroke="#558b2f" stroke-width="7" fill="none"/><circle cx="650" cy="322" r="16" fill="#66bb6a"/><circle cx="710" cy="292" r="16" fill="#66bb6a"/><circle cx="750" cy="332" r="16" fill="#66bb6a"/><path d="M700 380q-20 40 -40 60M700 380q30 40 40 80" stroke="#bcaaa4" stroke-width="3" fill="none"/>` + F('potato', 655, 455, 70) + F('potato', 745, 480, 64)
     // cibuľa napoly v zemi
