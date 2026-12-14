@@ -6,7 +6,8 @@ Od témy k hotovej pomôcke za päť minút. Next.js aplikácia pre učiteľov s
 1. Importujte repozitár do Vercelu.
 2. V Settings → Environment Variables pridajte `GEMINI_API_KEY`, prípadne `XAI_API_KEY`.
 3. V záložke Storage vytvorte Blob a pripojte ho k projektu. Tým sa zapnú krátke odkazy a QR kódy pre žiakov.
-4. Spustite Redeploy.
+4. Pre anonymné štatistiky pridajte v Storage (Marketplace) databázu Upstash Redis a pripojte ju k projektu. Štatistiky sa nezapisujú do Blobu, aby nemíňali jeho mesačný limit zápisov.
+5. Spustite Redeploy.
 
 ## Databáza ŠVP
 `data/svp.json` vzniká zo súboru `svp-dokumenty.tar.gz` skriptami `scripts/parse_svp.py` a `scripts/build_db.py`.

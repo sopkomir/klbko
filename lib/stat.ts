@@ -1,26 +1,24 @@
 // Anonymné štatistiky používania Klbka (od 1. 12. 2026).
 // Neukladáme IP adresy, cookies ani nič, čo by identifikovalo učiteľa alebo žiaka. Len súčty.
 //
-// Úložisko je Vercel Blob. V bezplatnom pláne Hobby je len 2 000 zápisov (advanced operations) za mesiac
-// a po prekročení sa celé úložisko na 30 dní zastaví (aj uložené prípravy a hlásenia). Preto:
-//  - prehliadač pošle udalosti naraz, raz za návštevu,
-//  - server ich hneď pripočíta do súhrnu stat/sum.json (prečítanie bez cache, zápis len ak sa súhrn
-//    medzitým nezmenil, inak znova); dávky z tej istej chvíle sa spoja do jedného zápisu,
-//  - za mesiac sa súhrn zapíše najviac STAT_BUDGET-krát (predvolene 900), potom sa udalosti len zahodia.
-// Čítanie súhrnu pre stránku je obyčajné čítanie (cez CDN), zápis nestojí.
-import { after } from 'next/server';
+// Úložisko je Upstash Redis (Vercel Marketplace), nie Vercel Blob. Blob má v pláne Hobby len 2 000
+// zápisov (advanced operations) za mesiac a po prekročení sa celé úložisko na 30 dní zastaví, čo by
+// zastavilo aj uložené prípravy a hlásenia. Redis počítadlá (HINCRBY) sú na takéto zápisy stavané.
+//  - prehliadač pošle udalosti v dávkach, server ich pripočíta jednou požiadavkou (pipeline),
+//  - za mesiac sa prijme najviac STAT_BUDGET dávok (predvolene 20 000), potom sa udalosti len zahodia.
+// Pôvodný súhrn z Blobu (stat/sum.json) sa pri prvom zápise raz pripočíta do Redisu.
 import { revalidateTag, unstable_cache } from 'next/cache';
-import { BlobPreconditionFailedError, del, get, list, put } from '@vercel/blob';
+import { get } from '@vercel/blob';
 import { hasStore } from './store';
 import { libById } from './temy';
 
 export const EVENTS = ['open', 'form', 'lesson', 'board', 'print', 'game', 'qr', 'sim', 'save', 'view', 'voice', 'up', 'down'] as const;
 type Ev = typeof EVENTS[number];
 export const FORM_IDS = ['scene', 'sim', 'pics', 'mind', 'timeline', 'venn', 'ttable', 'fish', 'cycle', 'tree', 'cards', 'quiz', 'vvn'];
-const BUDGET = Number(process.env.STAT_BUDGET || 900);
-const FLUSH_MS = 8_000;
+const BUDGET = Number(process.env.STAT_BUDGET || 20000);
 const SUM = 'stat/sum.json';
 const TAG = 'klbko-stat';
+const K = { t: 'klbko:stat:t', days: 'klbko:stat:days', topics: 'klbko:stat:topics', forms: 'klbko:stat:forms', preps: 'klbko:stat:preps', prepTopic: 'klbko:stat:preptopic', meta: 'klbko:stat:meta', migrated: 'klbko:stat:migrated' };
 
 type Counts = Record<string, number>;
 export type Sum = {
@@ -35,57 +33,67 @@ const empty = (): Sum => ({ since: '2026-12-01', updated: '', files: 0, month: {
 const add = (o: Counts, k: string, n = 1) => { o[k] = (o[k] || 0) + n; };
 const day = () => new Date().toISOString().slice(0, 10);
 
-/* ---------- úložisko súhrnu ---------- */
-// Pozor: get() vráti pri neexistujúcom súbore null aj vtedy, keď sa pýtame na nesprávny typ úložiska
-// (verejná adresa súkromného úložiska). Typ úložiska si preto zapamätáme až po úspešnom čítaní alebo zápise.
-// Verejné úložisko ide cez CDN aj pri useCache:false, preto čerstvé čítanie obchádza cache parametrom v adrese.
-type Access = 'public' | 'private';
-let access: Access | null = null;
-let sumUrl: Record<string, string> = {};
+/* ---------- Redis (Upstash REST API, bez ďalšej knižnice) ---------- */
+// Integrácia z Vercel Marketplace nastaví KV_REST_API_URL a KV_REST_API_TOKEN, priame Upstash konto UPSTASH_REDIS_REST_*.
+const rUrl = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+const rToken = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+export const hasRedis = () => !!(rUrl() && rToken());
+type Cmd = (string | number)[];
+async function redis(cmds: Cmd[]): Promise<unknown[]> {
+  const r = await fetch(`${rUrl().replace(/\/$/, '')}/pipeline`, {
+    method: 'POST', cache: 'no-store',
+    headers: { Authorization: `Bearer ${rToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmds),
+  });
+  if (!r.ok) throw new Error(`redis ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const out = await r.json() as { result?: unknown; error?: string }[];
+  const bad = out.find(x => x.error);
+  if (bad) throw new Error(`redis: ${bad.error}`);
+  return out.map(x => x.result);
+}
+const hash = (v: unknown): Record<string, string> => {
+  // HGETALL cez REST vráti pole [pole, hodnota, pole, hodnota, …]
+  const o: Record<string, string> = {};
+  if (Array.isArray(v)) for (let i = 0; i + 1 < v.length; i += 2) o[String(v[i])] = String(v[i + 1]);
+  return o;
+};
+
 export let lastErr = '';
 const errText = (e: unknown) => String((e as Error)?.message || e).slice(0, 300);
-async function readSum(fresh: boolean): Promise<{ s: Sum | null; etag: string | null }> {
-  const order: Access[] = access ? [access, access === 'public' ? 'private' : 'public'] : ['private', 'public'];
-  for (const a of order) {
-    try {
-      const src = fresh && a === 'public' && sumUrl[a] ? `${sumUrl[a]}?t=${Date.now()}` : SUM;
-      const r = await get(src, { access: a, useCache: !fresh });
-      if (r && r.statusCode === 200 && r.stream) {
-        access = a; sumUrl[a] = r.blob.url.split('?')[0];
-        return { s: (await new Response(r.stream).json()) as Sum, etag: r.blob.etag || null };
-      }
-    } catch { /* druhý typ úložiska */ }
+
+/** Príkazy, ktoré pripočítajú počty (kľúč "udalosť|téma|extra" → počet) k súhrnu v Redise. */
+function incrCmds(d: string, c: Counts): Cmd[] {
+  const t: Counts = {}, days: Counts = {}, topics: Counts = {}, forms: Counts = {}, preps: Counts = {};
+  const prepTopic: Record<string, string> = {};
+  for (const [k, n] of Object.entries(c)) {
+    const [ev, tp, x] = k.split('|');
+    if (!EVENTS.includes(ev as Ev) || !(n > 0)) continue;
+    add(t, ev, n);
+    if (ev === 'lesson' || ev === 'open' || ev === 'view') add(days, `${d}|${ev}`, n);
+    if (tp) add(topics, `${tp}|${ev}`, n);
+    if (ev === 'form' && x) add(forms, x, n);
+    if (ev === 'view' && x) { add(preps, x, n); if (tp) prepTopic[x] = tp; }
   }
-  return { s: null, etag: null };
-}
-async function writeSum(s: Sum, etag: string | null, force = false) {
-  const o = { addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60, ...(force ? { allowOverwrite: true } : etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }) };
-  const body = JSON.stringify(s);
-  const order: Access[] = access ? [access, access === 'public' ? 'private' : 'public'] : ['private', 'public'];
-  let first: unknown = null;
-  for (const a of order) {
-    try { const r = await put(SUM, body, { ...o, access: a }); access = a; sumUrl[a] = r.url.split('?')[0]; return; }
-    catch (e) { if (e instanceof BlobPreconditionFailedError) throw e; first ||= e; }
-  }
-  throw first;
+  const out: Cmd[] = [];
+  for (const [key, o] of [[K.t, t], [K.days, days], [K.topics, topics], [K.forms, forms], [K.preps, preps]] as const)
+    for (const [f, n] of Object.entries(o)) out.push(['HINCRBY', key, f, Math.round(n)]);
+  const pt = Object.entries(prepTopic).flat();
+  if (pt.length) out.push(['HSET', K.prepTopic, ...pt]);
+  return out;
 }
 
 /* ---------- príjem udalostí ---------- */
-// pending: kľúč "udalosť|téma|extra" → počet, zapíše sa naraz
-let pending: Counts = {};
-let pendingN = 0, lastFlush = 0, scheduled = false, busy: Promise<FlushResult> | null = null;
 const ipHits = new Map<string, { at: number; n: number }>();
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 type FlushResult = { ok: boolean; err?: string; skipped?: string };
 
-/** Overí a zapamätá dávku udalostí z prehliadača. Vráti počet prijatých udalostí. */
-export function record(batch: unknown, ip: string): number {
-  if (!hasStore() || !Array.isArray(batch)) return 0;
+/** Overí dávku udalostí z prehliadača. Vráti počty podľa kľúča "udalosť|téma|extra". */
+export function record(batch: unknown, ip: string): Counts | null {
+  if (!hasRedis() || !Array.isArray(batch)) return null;
   // najviac 20 dávok za hodinu z jednej adresy (len v pamäti, adresa sa neukladá)
   const now = Date.now(), h = ipHits.get(ip);
-  if (h && now - h.at < 3_600_000) { if (++h.n > 20) return 0; } else ipHits.set(ip, { at: now, n: 1 });
+  if (h && now - h.at < 3_600_000) { if (++h.n > 20) return null; } else ipHits.set(ip, { at: now, n: 1 });
   if (ipHits.size > 5000) ipHits.clear();
-  let n = 0; const per: Counts = {};
+  const per: Counts = {};
   for (const e of batch.slice(0, 80)) {
     if (!Array.isArray(e)) continue;
     const [ev, topic, extra] = e.map(x => String(x ?? '').slice(0, 40)) as [Ev, string, string];
@@ -97,94 +105,78 @@ export function record(batch: unknown, ip: string): number {
     if (ev === 'view') { if (!/^[\w-]{6,20}$/.test(extra)) continue; x = extra; }
     const k = `${ev}|${tp}|${x}`;
     // rozumné stropy na jednu návštevu, aby sa čísla nedali nafúknuť
-    if ((per[k] = (per[k] || 0) + 1) > (ev === 'voice' ? 30 : ev === 'form' || ev === 'open' ? 3 : ev === 'lesson' || ev === 'up' || ev === 'down' || ev === 'view' ? 1 : 5)) continue;
-    add(pending, k); n++; pendingN++;
+    if ((per[k] || 0) >= (ev === 'voice' ? 30 : ev === 'form' || ev === 'open' ? 3 : ev === 'lesson' || ev === 'up' || ev === 'down' || ev === 'view' ? 1 : 5)) continue;
+    add(per, k);
   }
-  return n;
+  return Object.keys(per).length ? per : null;
 }
 
-/**
- * Prijme dávku z prehliadača a hneď ju zapíše do súhrnu. Ak tá istá inštancia zapisovala pred chvíľou,
- * dávky z nasledujúcich sekúnd sa spoja do jedného zápisu (šetrí mesačný limit zápisov).
- */
-export async function recordAndSave(batch: unknown, ip: string): Promise<FlushResult & { n: number; queued?: boolean }> {
-  if (!hasStore()) return { ok: false, n: 0, err: 'no-store' };
-  const n = record(batch, ip);
-  if (!n) return { ok: true, n };
-  if (Date.now() - lastFlush < FLUSH_MS || busy) {
-    if (!scheduled) { scheduled = true; after(async () => { await sleep(FLUSH_MS); scheduled = false; await flush(); if (pendingN) await flush(); }); }
-    return { ok: true, n, queued: true };
-  }
-  return { ...(await flush()), n };
-}
-
-/** Pripočíta nazbierané udalosti do súhrnu. Pri súbežnom zápise z inej inštancie to skúsi znova. */
-export function flush(): Promise<FlushResult> {
-  if (busy) return busy;
-  busy = doFlush().finally(() => { busy = null; });
-  return busy;
-}
-async function doFlush(): Promise<FlushResult> {
-  lastFlush = Date.now();
-  if (!pendingN) return { ok: true };
-  const body = pending; pending = {}; pendingN = 0;
+/** Prijme dávku z prehliadača a hneď ju pripočíta do Redisu (jedna požiadavka, žiadny zápis do Blobu). */
+export async function recordAndSave(batch: unknown, ip: string): Promise<FlushResult & { n: number }> {
+  if (!hasRedis()) return { ok: false, n: 0, err: 'no-redis' };
+  const c = record(batch, ip);
+  if (!c) return { ok: true, n: 0 };
+  const n = Object.values(c).reduce((a, b) => a + b, 0);
   const d = day(), m = d.slice(0, 7);
-  for (let i = 0; i < 5; i++) {
-    try {
-      const { s: cur, etag } = await readSum(true);
-      const s = cur || empty();
-      if ((s.month[m] || 0) >= BUDGET) return { ok: false, skipped: 'budget' };
-      if (!s.migrated) await migrate(s);
-      merge(s, d, body); s.files++; add(s.month, m); s.updated = new Date().toISOString();
-      const keep = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
-      for (const k of Object.keys(s.days)) if (k < keep) delete s.days[k];
-      // posledný pokus zapíše bez podmienky (radšej stratiť súbežnú dávku, než všetko)
-      await writeSum(s, etag, i === 4);
-      lastErr = '';
-      try { revalidateTag(TAG); } catch { /* mimo požiadavky */ }
-      return { ok: true };
-    } catch (e) {
-      lastErr = `${new Date().toISOString()} ${errText(e)}`;
-      console.error('stat flush', i, e);
-      await sleep(250 + Math.random() * 600);
-    }
-  }
-  return { ok: false, err: lastErr };
-}
-
-// Prvá verzia (1. 12. ráno) zapisovala udalosti do samostatných súborov stat/ev/…; pripočítame ich raz.
-async function migrate(s: Sum) {
-  s.migrated = true;
   try {
-    const r = await list({ prefix: 'stat/ev/', limit: 1000 });
-    for (const b of r.blobs) {
-      try { const g = await get(b.pathname, { access: access || 'private', useCache: false }); const x = g?.stream ? (await new Response(g.stream).json()) as { d: string; c: Counts } : null; if (x?.c) { merge(s, x.d || day(), x.c); s.files++; } } catch { /* poškodený súbor */ }
-    }
-    if (r.blobs.length) await del(r.blobs.map(b => b.url));
-  } catch (e) { console.error('stat migrate', e); }
-}
-
-function merge(s: Sum, d: string, c: Counts) {
-  for (const [k, n] of Object.entries(c)) {
-    const [ev, tp, x] = k.split('|');
-    if (!EVENTS.includes(ev as Ev) || !(n > 0)) continue;
-    add(s.t, ev, n);
-    if (ev === 'lesson' || ev === 'open' || ev === 'view') add(s.days[d] ||= {}, ev, n);
-    if (tp) add(s.topics[tp] ||= {}, ev, n);
-    if (ev === 'form' && x) add(s.forms, x, n);
-    if (ev === 'view' && x) { const p = s.preps[x] ||= { o: 0, topic: tp }; p.o += n; if (tp) p.topic = tp; }
+    const [used] = await redis([['HINCRBY', K.meta, `month:${m}`, 1]]);
+    if (Number(used) > BUDGET) return { ok: false, n, skipped: 'budget' };
+    await migrate();
+    await redis([...incrCmds(d, c), ['HINCRBY', K.meta, 'files', 1], ['HSET', K.meta, 'updated', new Date().toISOString()]]);
+    lastErr = '';
+    try { revalidateTag(TAG); } catch { /* mimo požiadavky */ }
+    return { ok: true, n };
+  } catch (e) {
+    lastErr = `${new Date().toISOString()} ${errText(e)}`;
+    console.error('stat redis', e);
+    return { ok: false, n, err: lastErr };
   }
 }
 
-/** Súhrn pre stránku a API: len čítanie. Cache na 2 minúty, po každom zápise sa hneď zneplatní. */
-export const summary = unstable_cache(readSummary, ['klbko-stat-sum-v3'], { revalidate: 120, tags: [TAG] });
+// Do 14. 12. 2026 sa súhrn ukladal do Blobu (stat/sum.json). Raz ho pripočítame do Redisu.
+// Čítanie z Blobu je jednoduchá operácia, nemíňa limit zápisov.
+let migratedHere = false;
+async function migrate() {
+  if (migratedHere) return;
+  const [ok] = await redis([['SET', K.migrated, new Date().toISOString(), 'NX']]);
+  migratedHere = true;
+  if (ok !== 'OK' || !hasStore()) return;
+  let s: Sum | null = null;
+  for (const a of ['private', 'public'] as const) {
+    try { const r = await get(SUM, { access: a, useCache: false }); if (r?.statusCode === 200 && r.stream) { s = await new Response(r.stream).json() as Sum; break; } } catch { /* druhý typ úložiska */ }
+  }
+  if (!s) return;
+  const cmds: Cmd[] = [];
+  const push = (key: string, o: Counts | undefined) => { for (const [f, n] of Object.entries(o || {})) if (n > 0) cmds.push(['HINCRBY', key, f, Math.round(n)]); };
+  push(K.t, s.t); push(K.forms, s.forms);
+  for (const [d, c] of Object.entries(s.days || {})) for (const [ev, n] of Object.entries(c)) if (n > 0) cmds.push(['HINCRBY', K.days, `${d}|${ev}`, n]);
+  for (const [tp, c] of Object.entries(s.topics || {})) for (const [ev, n] of Object.entries(c)) if (n > 0) cmds.push(['HINCRBY', K.topics, `${tp}|${ev}`, n]);
+  for (const [x, p] of Object.entries(s.preps || {})) { if (p.o > 0) cmds.push(['HINCRBY', K.preps, x, p.o]); if (p.topic) cmds.push(['HSET', K.prepTopic, x, p.topic]); }
+  if (s.files) cmds.push(['HINCRBY', K.meta, 'files', s.files]);
+  for (let i = 0; i < cmds.length; i += 500) await redis(cmds.slice(i, i + 500));
+}
+
+/** Súhrn pre stránku a API: len čítanie. Cache na 2 minúty, po zápise sa zneplatní. */
+export const summary = unstable_cache(readSummary, ['klbko-stat-sum-v4'], { revalidate: 120, tags: [TAG] });
 async function readSummary(): Promise<Sum> {
-  if (!hasStore()) {
+  if (!hasRedis()) {
     // len na vývoj: ukážkový súhrn zo súboru (STAT_DEMO=cesta), v produkcii sa nepoužije
     if (process.env.NODE_ENV !== 'production' && process.env.STAT_DEMO) { try { return JSON.parse((await import('node:fs')).readFileSync(process.env.STAT_DEMO, 'utf8')); } catch { /* bez ukážky */ } }
     return empty();
   }
-  try { return (await readSum(true)).s || empty(); } catch { return empty(); }
+  try {
+    const [t, days, topics, forms, preps, prepTopic, meta] = (await redis([K.t, K.days, K.topics, K.forms, K.preps, K.prepTopic, K.meta].map(k => ['HGETALL', k]))).map(hash);
+    const s = empty();
+    const num = (v: string) => Number(v) || 0;
+    for (const [k, v] of Object.entries(t)) s.t[k] = num(v);
+    for (const [k, v] of Object.entries(forms)) s.forms[k] = num(v);
+    for (const [k, v] of Object.entries(days)) { const [d, ev] = k.split('|'); (s.days[d] ||= {})[ev] = num(v); }
+    for (const [k, v] of Object.entries(topics)) { const [tp, ev] = k.split('|'); (s.topics[tp] ||= {})[ev] = num(v); }
+    for (const [x, v] of Object.entries(preps)) s.preps[x] = { o: num(v), topic: prepTopic[x] || '' };
+    s.updated = meta.updated || ''; s.files = num(meta.files);
+    for (const [k, v] of Object.entries(meta)) if (k.startsWith('month:')) s.month[k.slice(6)] = num(v);
+    return s;
+  } catch (e) { console.error('stat read', e); return empty(); }
 }
 
 /** Verejná podoba štatistík: bez identifikátorov zdieľaných príprav. */
@@ -204,17 +196,15 @@ export function publicView(s: Sum) {
   };
 }
 
-/** Diagnostika pre /api/stat?diag=1: či je úložisko pripojené, či sa dá súhrn prečítať a posledná chyba. */
+/** Diagnostika pre /api/stat?diag=1: či je Redis pripojený, či sa dá súhrn prečítať a posledná chyba. */
 export async function diag() {
-  const out: Record<string, unknown> = { verzia: 3, uloziskoPripojene: hasStore(), limitZapisovMesacne: BUDGET };
-  if (!hasStore()) return { ...out, rada: 'Vo Verceli chýba prepojenie s Blob úložiskom (BLOB_READ_WRITE_TOKEN).' };
-  for (const a of ['private', 'public'] as Access[]) {
-    try { const r = await get(SUM, { access: a, useCache: false }); out[a] = r ? `nájdený (${r.statusCode})` : 'nenájdený (404)'; }
-    catch (e) { out[a] = `chyba: ${errText(e)}`; }
-  }
-  const { s } = await readSum(true).catch(() => ({ s: null }));
-  out.typUloziska = access; out.suhrnExistuje = !!s;
-  if (s) Object.assign(out, { naposledyZapisane: s.updated, zapisov: s.files, mesiac: s.month, hodin: s.t.lesson || 0, otvoreni: s.t.open || 0 });
+  const out: Record<string, unknown> = { verzia: 4, uloziste: 'redis', redisPripojeny: hasRedis(), limitDavokMesacne: BUDGET };
+  if (!hasRedis()) return { ...out, rada: 'Vo Verceli chýba Upstash Redis (KV_REST_API_URL a KV_REST_API_TOKEN). Pridajte ho v Storage alebo Marketplace a spustite Redeploy.' };
+  try {
+    const [meta, mig] = await redis([['HGETALL', K.meta], ['GET', K.migrated]]);
+    const m = hash(meta);
+    Object.assign(out, { naposledyZapisane: m.updated || null, davok: Number(m.files) || 0, prenesenezBlobu: mig || null, mesiac: Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith('month:'))) });
+  } catch (e) { out.chyba = errText(e); }
   out.poslednaChybaTejtoInstancie = lastErr || null;
   return out;
 }
