@@ -1215,56 +1215,172 @@ function gameTask(form,d,lv){
  return null;
 }
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- Herňa: hry pre deti (kvíz, pexeso, triedenie, poradie, spájanie), hviezdičky, Vedel si? a Objavuj ďalej ---------- */
+const KLB_SVG=(m='')=>`<svg class="klb ${m}" viewBox="0 0 120 120" aria-hidden="true"><path d="M92 98q16 8 24 -4" fill="none" stroke="#b0174f" stroke-width="4" stroke-linecap="round"/><g class="klb-b"><circle cx="58" cy="60" r="44" fill="#d81b60"/><g fill="none" stroke="#f8bbd0" stroke-width="3.500" stroke-linecap="round" opacity=".85"><path d="M20 46q38 -22 76 10"/><path d="M15 66q42 -20 86 6"/><path d="M26 88q32 -16 62 4"/><path d="M40 19q-10 40 8 83"/><path d="M68 16q-14 44 4 86"/></g><circle cx="44" cy="58" r="10" fill="#fff"/><circle cx="73" cy="58" r="10" fill="#fff"/><circle class="pup" cx="46" cy="60" r="5" fill="#1a1a2e"/><circle class="pup" cx="75" cy="60" r="5" fill="#1a1a2e"/><path class="mouth" d="M47 77q11 10 22 0" fill="none" stroke="#1a1a2e" stroke-width="3.500" stroke-linecap="round"/><circle cx="33" cy="73" r="5" fill="#ff80ab" opacity=".75"/><circle cx="84" cy="73" r="5" fill="#ff80ab" opacity=".75"/></g></svg>`;
+const G_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.400 6.100 20.500l1.200-6.500L2.500 9.400l6.600-.9z"/></svg>';
+const G_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.500-4.600-9.500-9.300C1.100 8.300 3.200 4.500 6.900 4.500c2.200 0 3.700 1.300 5.100 3 1.400-1.700 2.900-3 5.100-3 3.700 0 5.800 3.800 4.400 7.200C19.500 16.400 12 21 12 21z"/></svg>';
+const G_FIRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4 0-7-2.800-7-6.600 0-3.600 2.600-5.600 3.600-8.400.3 1.900 1.300 3 2.400 3.600-.4-3.400 1.300-6.700 4-8.600-.2 2.800 1 4.600 2.500 6.400 1.300 1.600 2.500 3.300 2.500 6 0 4.300-3.400 7.600-8 7.600z"/></svg>';
+const G_ICON={
+ kviz:'<svg viewBox="0 0 80 64"><rect x="8" y="6" width="54" height="40" rx="12" fill="#fff"/><path d="M22 46l-4 12 14-12z" fill="#fff"/><path d="M28 20a7 7 0 1 1 9 7c-2 1-2 2-2 5" fill="none" stroke="#e5376b" stroke-width="5" stroke-linecap="round"/><circle cx="35" cy="38" r="3" fill="#e5376b"/><circle cx="66" cy="14" r="6" fill="#ffd54f"/></svg>',
+ pexeso:'<svg viewBox="0 0 80 64"><rect x="10" y="10" width="30" height="42" rx="6" fill="#fff" transform="rotate(-10 25 31)"/><rect x="38" y="8" width="30" height="42" rx="6" fill="#ffe082" transform="rotate(8 53 29)"/><circle cx="25" cy="31" r="7" fill="#12998a"/><circle cx="53" cy="29" r="7" fill="#12998a"/></svg>',
+ sort:'<svg viewBox="0 0 80 64"><path d="M6 32h20l-3 24H9z" fill="#fff"/><path d="M30 32h20l-3 24H33z" fill="#ffe082"/><path d="M54 32h20l-3 24H57z" fill="#fff"/><rect x="12" y="8" width="14" height="14" rx="4" fill="#ffd54f" transform="rotate(-12 19 15)"/><circle cx="42" cy="16" r="7" fill="#fff"/><path d="M58 22l7 -12 7 12z" fill="#ffe082"/></svg>',
+ order:'<svg viewBox="0 0 80 64"><rect x="8" y="40" width="18" height="16" rx="4" fill="#fff"/><rect x="31" y="28" width="18" height="28" rx="4" fill="#ffe082"/><rect x="54" y="14" width="18" height="42" rx="4" fill="#fff"/><path d="M14 30q20 -26 44 -24" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/></svg>',
+ pair:'<svg viewBox="0 0 80 64"><rect x="6" y="12" width="28" height="18" rx="6" fill="#fff"/><rect x="46" y="34" width="28" height="18" rx="6" fill="#ffe082"/><path d="M34 21q14 0 12 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="43" r="4" fill="#fff"/></svg>'};
+// odkazy Objavuj ďalej: overené detské a školské stránky, Wikipédia hľadá názov témy
+const G_SRC={wiki:t=>['Wikipédia','https://sk.wikipedia.org/w/index.php?search='+encodeURIComponent(t.title.replace(/:.*$/,'')),'Encyklopédia o téme „'+t.title.replace(/:.*$/,'')+'“'],
+ khan:['Khan Academy (česky)','https://cs.khanacademy.org','Videá a cvičenia krok za krokom'],
+ phet:['PhET simulácie','https://phet.colorado.edu','Pokusy na počítači, vyskúšaj si to sám'],
+ umenie:['Web umenia','https://www.webumenia.sk','Diela zo slovenských galérií'],
+ slovakiana:['Slovakiana','https://www.slovakiana.sk','Múzeá, archívy a pamiatky Slovenska'],
+ hudba:['Chrome Music Lab','https://musiclab.chromeexperiments.com','Hraj sa s rytmom, melódiou a zvukom'],
+ scratch:['Scratch','https://scratch.mit.edu','Naprogramuj si vlastnú hru'],
+ bobor:['iBobor','https://ibobor.sk','Informatické hádanky a súťaž'],
+ ovce:['OVCE.sk','https://www.ovce.sk','Rozprávky o bezpečnom internete'],
+ slovnik:['Slovníkový portál','https://slovnik.juls.savba.sk','Čo slovo znamená a ako sa píše'],
+ english:['LearnEnglish Kids','https://learnenglishkids.britishcouncil.org','Hry, piesne a príbehy po anglicky'],
+ earth:['Google Earth','https://earth.google.com/web/','Prelietni sa nad miestami z témy']};
+const G_SUBJ={'Človek a príroda':['wiki','phet'],'Biológia':['wiki','khan'],'Fyzika':['wiki','phet','khan'],'Chémia':['wiki','phet','khan'],'Geografia':['wiki','earth'],'Dejepis':['wiki','slovakiana'],
+ 'Občianska náuka':['wiki','ovce'],'Slovenský jazyk a literatúra':['wiki','slovnik'],'Matematika':['wiki','khan','phet'],'Informatika':['wiki','scratch','bobor','ovce'],'Telesná a športová výchova':['wiki'],
+ 'Hudobná výchova':['wiki','hudba'],'Výtvarná výchova':['wiki','umenie'],'Cudzí jazyk':['english'],'Človek a svet práce':['wiki'],'Človek a spoločnosť':['wiki','slovakiana','earth']};
+function gLinks(t){return (G_SUBJ[t.subject]||['wiki']).map(k=>typeof G_SRC[k]==='function'?G_SRC[k](t):G_SRC[k])}
+const G_HV={all(){try{return JSON.parse(localStorage.getItem('klbko-hviezdy')||'{}')}catch(e){return{}}},
+ of(t,g){return((G_HV.all()[t]||{})[g])||0},
+ set(t,g,n){const a=G_HV.all();a[t]=a[t]||{};if((a[t][g]||0)<n)a[t][g]=n;try{localStorage.setItem('klbko-hviezdy',JSON.stringify(a))}catch(e){}}};
+function gSnd(k){if(!SND.on)return;const c=sndCtx();if(!c)return;const t0=c.currentTime+.01;
+ const tone=(f,at,d,type='sine',v=.16)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+at);g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(v,t0+at+.015);g.gain.exponentialRampToValueAtTime(.001,t0+at+d);o.connect(g).connect(SND.out);o.start(t0+at);o.stop(t0+at+d+.05);sndKeep(o)};
+ if(k==='ok'){tone(660,0,.16,'triangle');tone(990,.09,.3,'triangle')}else if(k==='bad'){tone(233,0,.22,'square',.06);tone(185,.13,.3,'square',.06)}
+ else if(k==='flip')tone(560,0,.07,'triangle',.08);else if(k==='tap')tone(440,0,.06,'sine',.07);
+ else if(k==='win')sndMelody('zvonkohra',[[84,.5],[88,.5],[91,.5],[96,1.4]],210)}
+function gDiscover(T){
+ const box=el('section',{class:'g-disc'}),qa=(T.guide?.qa||[]).filter(x=>x&&x[0]&&x[1]);
+ if(qa.length){let i=Math.floor(Math.random()*qa.length);const k=el('span',{class:'g-fact-k'},'Vedel si? Zvedavá otázka'),q=el('b',{}),a=el('span',{class:'g-fact-a'}),hint=el('small',{class:'g-fact-hint'},'Ťukni a dozvieš sa odpoveď');
+  const card=el('button',{class:'g-fact',type:'button','aria-expanded':'false'},k,q,a,hint);const fill=()=>{q.textContent=qa[i][0];a.textContent=qa[i][1]};fill();
+  card.addEventListener('click',()=>{const o=!card.classList.contains('open');card.classList.toggle('open',o);card.setAttribute('aria-expanded',String(o));hint.textContent=o?(qa.length>1?'Ťukni pre ďalšiu otázku':'Ťukni a zavri'):'Ťukni a dozvieš sa odpoveď';gSnd('flip');if(o){if(isMS())say(qa[i][1],true)}else if(qa.length>1){i=(i+1)%qa.length;fill()}});
+  box.append(card)}
+ if(!isMS()){const L=gLinks(T);box.append(el('div',{class:'g-links'},el('h3',{},'Objavuj ďalej'),el('p',{},'Chceš vedieť viac? Tu nájdeš ďalšie hry, videá a obrázky:'),
+  el('ul',{},L.map(([n,u,d],j)=>el('li',{style:'--c:'+W(j+2)},el('a',{href:u,target:'_blank',rel:'noopener'},el('b',{},n),el('small',{},d)))))))}
+ return box}
+function gStars(n,big){return el('span',{class:'g-stars'+(big?' big':''),'aria-label':n+' z 3 hviezdičiek'},[0,1,2].map(k=>el('span',{class:'st'+(k<n?' on':''),style:big?`animation-delay:${.3+k*.3}s`:'',html:G_STAR})))}
+
 function openGame(){
- const f=S.form,d=S.topic.forms[f];if(!d)return;lessonUsed('game');
- let task=gameTask(f,d,S.level);
- if(f==='scene'||!task||(task.kind==='sort'&&task.bins.length<2)||(task.kind==='order'&&task.items.length<3)||(task.kind==='pair'&&task.pairs.length<2)){
-  // náhradná úloha z kartičiek alebo myšlienkovej mapy
-  const alt=['mind','cards','timeline','cycle','venn','tree'].find(k=>S.topic.forms[k]&&k!==f);task=alt?gameTask(alt,S.topic.forms[alt],S.level):null}
- if(!task){setStatus('Pre túto tému zatiaľ nemáme hru.',true);return}
+ const T=S.topic;if(!T)return;lessonUsed('game');
+ const lv=S.level,ms=isMS(),tid=T.id||T.title,V=l=>(l||[]).filter(x=>vis(x,lv));
+ const quiz=V(T.forms.quiz).filter(x=>x.o?.length>1),cards=V(T.forms.cards).filter(x=>x.q&&x.a);
+ const pics=ms&&T.forms.pics?(T.forms.pics.groups||[]).flatMap(g=>g.items||[]).filter(x=>x.svg):[];
+ let task=gameTask(S.form,T.forms[S.form],lv);
+ const weak=t=>!t||(t.kind==='sort'&&t.bins.length<2)||(t.kind==='order'&&t.items.length<3)||(t.kind==='pair'&&t.pairs.length<2);
+ if(S.form==='scene'||weak(task)){const alt=['mind','timeline','cycle','venn','tree','fish','ttable'].find(k=>T.forms[k]&&k!==S.form&&!weak(gameTask(k,T.forms[k],lv)));task=alt?gameTask(alt,T.forms[alt],lv):null}
+ const NAME={sort:'Triedička',order:'Poradie',pair:'Spájačka'},DESC={sort:'Roztrieď kartičky do správnych skupín.',order:'Zoraď kroky správne za sebou.',pair:'Spoj, čo k sebe patrí.'};
+ const games=[];
+ if(pics.length>=3)games.push({k:'pexeso',name:'Obrázkové pexeso',desc:'Nájdi dva rovnaké obrázky.',c:3});
+ if(quiz.length>=2)games.push({k:'kviz',name:'Kvízová výprava',desc:'Odpovedaj a nestrať všetky tri srdiečka.',c:1});
+ if(cards.length>=2&&!pics.length)games.push({k:'pexeso',name:'Pexeso',desc:'Nájdi dvojice: otázku a jej odpoveď.',c:3});
+ if(ms){const gr=(T.forms.pics?.groups||[]).map(g=>({name:g.t,items:(g.items||[]).filter(x=>x.svg).slice(0,4)})).filter(g=>g.items.length>=2).slice(0,3);task=gr.length>=2?{kind:'sort',pic:true,bins:gr}:null;if(task)games.push({k:'sort',name:'Obrázková triedička',desc:'Daj obrázky do správnych skupín.',c:2})}
+ else if(task)games.push({k:task.kind,name:NAME[task.kind],desc:DESC[task.kind],c:task.kind==='sort'?2:task.kind==='order'?4:5});
+ if(!games.length){setStatus('Pre túto tému zatiaľ nemáme hru.',true);return}
  const root=$('#ovRoot'),close=()=>{root.replaceChildren();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
- const msg=el('div',{class:'g-msg',role:'status','aria-live':'polite'});
- let sel=null;const pool=el('div',{class:'g-pool','aria-label':'Kartičky na presúvanie'});
- const pick=c=>{if(sel)sel.classList.remove('sel');sel=sel===c?null:c;sel?.classList.add('sel')};
- const chip=(t,key)=>{const c=el('button',{class:'g-chip',type:'button','data-k':key},t);c.addEventListener('click',e=>{e.stopPropagation();if(c.dataset.moved){delete c.dataset.moved;return}const z=c.closest('.g-drop');if(sel&&sel!==c&&z){if(z.classList.contains('one'))pool.append(c);drop(z);return}if(sel&&sel!==c&&c.closest('.g-pool')&&sel.closest('.g-drop')){drop(pool);return}pick(c)});drag(c);return c};
- const drop=(target)=>{if(!sel)return;target.append(sel);sel.classList.remove('sel','ok','bad');sel=null;msg.textContent=''};
- function drag(c){let sx,sy,ghost=null,moved=false;
-  c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=false;c.setPointerCapture(e.pointerId)});
-  c.addEventListener('pointermove',e=>{if(sx==null)return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;
-   if(!moved){moved=true;ghost=c.cloneNode(true);ghost.classList.add('ghost');document.body.append(ghost);c.classList.add('lift')}
-   ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-   document.querySelectorAll('.g-drop.hover,.g-pool.hover').forEach(x=>x.classList.remove('hover'));ghost.hidden=true;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.g-drop,.g-pool');ghost.hidden=false;t?.classList.add('hover')});
-  const end=e=>{if(sx==null)return;sx=null;if(!moved)return;ghost.hidden=true;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.g-drop,.g-pool,.g-chip');ghost.remove();c.classList.remove('lift');document.querySelectorAll('.g-drop.hover,.g-pool.hover').forEach(x=>x.classList.remove('hover'));c.dataset.moved='1';setTimeout(()=>delete c.dataset.moved,60);
-   if(!t)return;sel=c;if(t.classList.contains('g-chip')&&t.parentElement.classList.contains('g-order')){t.parentElement.insertBefore(c,t);c.classList.remove('ok','bad');sel=null}else drop(t.classList.contains('g-chip')?t.parentElement:t)};
-  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',()=>{sx=null;ghost?.remove();c.classList.remove('lift')})}
- let board,check,intro;
- if(task.kind==='sort'){
-  intro='Roztrieď kartičky do správnych skupín. Ťukni na kartičku a potom na skupinu, alebo ju potiahni.';
-  const all=task.bins.flatMap((b,i)=>b.items.map(t=>[t,i]));shuffle(all).forEach(([t,i])=>pool.append(chip(t,i)));
-  board=el('div',{class:'g-bins'},task.bins.map((b,i)=>{const z=el('div',{class:'g-drop','data-k':i,tabindex:0,role:'button','aria-label':'Skupina '+b.name});z.addEventListener('click',()=>drop(z));z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();drop(z)}});return el('div',{class:'g-bin',style:'--c:'+W(i)},el('h3',{},b.name),z)}));
-  check=()=>{let ok=0,n=0;board.querySelectorAll('.g-drop').forEach(z=>z.querySelectorAll('.g-chip').forEach(c=>{n++;const good=c.dataset.k===z.dataset.k;c.classList.toggle('ok',good);c.classList.toggle('bad',!good);if(good)ok++;else setTimeout(()=>{pool.append(c);c.classList.remove('bad')},1400)}));return[ok,all.length,n]};
- }else if(task.kind==='order'){
-  intro=task.label||'Zoraď kartičky v správnom poradí. Potiahni kartičku na iné miesto alebo ťukni na dve kartičky a vymenia sa.';
-  const items=task.items.map((t,i)=>[t,i]);let mix=shuffle(items);if(mix.every((x,i)=>x[1]===i))mix=mix.reverse();
-  const row=el('div',{class:'g-order'});mix.forEach(([t,i])=>row.append(chip(t,i)));
-  row.addEventListener('click',e=>{const c=e.target.closest('.g-chip');if(!c||c===sel)return;if(sel&&sel!==c&&!c.dataset.moved){const a=sel,ph=document.createComment('');a.replaceWith(ph);c.replaceWith(a);ph.replaceWith(c);a.classList.remove('sel');c.classList.remove('sel');sel=null;row.querySelectorAll('.g-chip').forEach(x=>x.classList.remove('ok','bad'));e.stopPropagation()}},true);
-  board=row;
-  check=()=>{let ok=0;const cs=[...row.querySelectorAll('.g-chip')];cs.forEach((c,i)=>{const g=+c.dataset.k===i;c.classList.toggle('ok',g);c.classList.toggle('bad',!g);if(g)ok++});return[ok,cs.length,cs.length]};
- }else{
-  intro='Spoj otázku so správnou odpoveďou. Ťukni na odpoveď a potom na otázku, alebo ju potiahni.';
-  shuffle(task.pairs.map((p,i)=>[p[1],i])).forEach(([t,i])=>pool.append(chip(t,i)));
-  board=el('div',{class:'g-pairs'},task.pairs.map((p,i)=>{const z=el('div',{class:'g-drop one','data-k':i,tabindex:0,role:'button','aria-label':'Odpoveď na: '+p[0]});z.addEventListener('click',()=>{if(sel&&z.firstChild)pool.append(z.firstChild);drop(z)});z.addEventListener('keydown',e=>{if(e.key==='Enter'){if(sel&&z.firstChild)pool.append(z.firstChild);drop(z)}});return el('div',{class:'g-pair'},el('b',{},p[0]),z)}));
-  check=()=>{let ok=0,n=0;board.querySelectorAll('.g-drop').forEach(z=>{const c=z.querySelector('.g-chip');if(!c)return;n++;const g=c.dataset.k===z.dataset.k;c.classList.toggle('ok',g);c.classList.toggle('bad',!g);if(g)ok++;else setTimeout(()=>{pool.append(c);c.classList.remove('bad')},1400)});return[ok,task.pairs.length,n]};
- }
- pool.addEventListener('click',()=>drop(pool));
- const checkB=el('button',{class:'btn main',type:'button',onclick(){const[ok,all,n]=check();
-  if(ok===all){msg.textContent='Výborne, všetko sedí!';msg.className='g-msg win';confetti()}else msg.textContent=n<all?`Správne ${ok} z ${all}. Ešte nie je všetko na svojom mieste.`:`Správne ${ok} z ${all}. Červené kartičky skús inam.`}},'Skontrolovať');
- const again=el('button',{class:'btn',type:'button',onclick:()=>{close();openGame()}},'Znova');
- const ov=el('div',{class:'ov game',role:'dialog','aria-modal':'true','aria-label':'Zahraj sa'},
-  el('div',{class:'bar noprint'},el('b',{},'Zahraj sa: '+S.topic.title),el('span',{class:'spacer'}),again,el('button',{class:'btn',type:'button',onclick:close},'Zavrieť')),
-  el('div',{class:'g-wrap'},el('p',{class:'g-intro'},intro),task.kind==='order'?'':pool,board,el('div',{class:'g-foot'},checkB,msg)));
+ const klb=el('span',{class:'g-mascot',html:KLB_SVG()}),cheer=m=>{klb.classList.remove('yes','no');void klb.offsetWidth;klb.classList.add(m);setTimeout(()=>klb.classList.remove(m),900)};
+ const back=el('button',{class:'btn',type:'button',hidden:true,onclick:()=>hub()},'← Všetky hry');
+ const sndB=el('button',{class:'btn g-snd',type:'button','aria-pressed':String(SND.on),title:'Zvuky v hre',onclick(){SND.on=!SND.on;try{localStorage.setItem('klbko-zvuk',SND.on?'1':'0')}catch(e){}sndB.setAttribute('aria-pressed',String(SND.on));sndB.classList.toggle('off',!SND.on)}},ic('sound',''));sndB.classList.toggle('off',!SND.on);
+ const body=el('div',{class:'g-body'});
+ const ov=el('div',{class:'ov game kid',role:'dialog','aria-modal':'true','aria-label':'Herňa: '+T.title},
+  el('div',{class:'g-top noprint'},klb,el('div',{class:'g-ttl'},el('small',{},'Herňa'),el('b',{},T.title)),el('span',{class:'spacer'}),back,sndB,el('button',{class:'btn',type:'button',onclick:close},'Zavrieť')),body);
  root.replaceChildren(ov);
- function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const box=el('div',{class:'g-conf','aria-hidden':'true'});for(let i=0;i<40;i++){const s=el('i',{style:`left:${Math.random()*100}%;background:${W(i)};animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)`});box.append(s)}ov.append(box);setTimeout(()=>box.remove(),2200)}
+ const stage=(n,inGame=true)=>{back.style.display=inGame?'':'none';body.replaceChildren(n);body.scrollTop=0;ov.scrollTop=0};
+ const run=k=>{gSnd('tap');if(k==='kviz')playQuiz();else if(k==='pexeso')(pics.length>=3?playPicPexeso:playPexeso)();else playBoard(task)};
+
+ function hub(){
+  const total=games.reduce((a,g)=>a+G_HV.of(tid,g.k),0);
+  const tiles=games.map(g=>{const s=G_HV.of(tid,g.k);return el('button',{class:'g-tile',type:'button',style:'--c:'+W(g.c-1),onclick:()=>run(g.k)},
+   el('span',{class:'g-tile-art',html:G_ICON[g.k]||G_ICON.pair}),el('span',{class:'g-tile-tx'},el('b',{},g.name),el('small',{},g.desc),gStars(s)),el('span',{class:'g-play'},s?'Hrať znova':'Hrať ▶'))});
+  stage(el('div',{class:'g-hub'},
+   el('div',{class:'g-hello'},el('span',{class:'g-big-klb',html:KLB_SVG('wave')}),el('div',{class:'g-bubble'},el('b',{},ms?'Ahoj! Zahráme sa?':'Ahoj, som Klbko!'),el('span',{},ms?'Vyber si hru. Za každú dostaneš hviezdičky.':'Vyber si hru. Za každú môžeš získať až 3 hviezdičky.'),
+    el('span',{class:'g-total'},el('span',{html:G_STAR}),' '+total+' / '+games.length*3))),
+   el('div',{class:'g-tiles'},tiles),gDiscover(T)),false)}
+
+ function finish(g,stars,text){G_HV.set(tid,g,stars);gSnd(stars>=2?'win':'tap');if(stars>=2)confetti();cheer('yes');
+  const titles=['Skús to ešte raz!','Dobrý začiatok!','Super, ide ti to!','Výborne, si hviezda!'];
+  stage(el('div',{class:'g-res'},el('div',{class:'g-res-top'},el('span',{class:'g-big-klb yay',html:KLB_SVG('yay')}),el('div',{},el('h2',{},titles[stars]),gStars(stars,true),el('p',{class:'g-res-txt'},text))),
+   el('div',{class:'g-res-btns'},el('button',{class:'btn main big',type:'button',onclick:()=>run(g)},'Hrať znova'),el('button',{class:'btn big',type:'button',onclick:hub},'Iné hry')),gDiscover(T)));
+  if(ms)say(titles[stars],true)}
+
+ function playQuiz(){
+  const qs=shuffle(quiz).slice(0,ms?5:8);let i=0,hearts=3,ok=0,streak=0,best=0;const SH=['●','▲','■','◆'];
+  const head=el('div',{class:'q-head'}),card=el('div',{class:'q-card'}),opts=el('div',{class:'q-opts'}),foot=el('div',{class:'q-foot',role:'status','aria-live':'polite'});
+  const paintHead=()=>head.replaceChildren(el('div',{class:'q-dots','aria-label':'Otázka '+(i+1)+' z '+qs.length},qs.map((_,k)=>el('i',{class:k<i?'done':k===i?'now':''}))),
+   el('div',{class:'q-hearts','aria-label':'Srdiečka: '+hearts},[0,1,2].map(k=>el('span',{class:'hrt'+(k<hearts?'':' lost'),html:G_HEART}))),el('div',{class:'q-streak'+(streak>=2?' hot':''),title:'Séria správnych odpovedí'},el('span',{html:G_FIRE}),String(streak)));
+  function show(){const q=qs[i];paintHead();foot.replaceChildren();
+   card.replaceChildren(el('span',{class:'q-n'},'Otázka '+(i+1)+' z '+qs.length),el('h2',{},q.q),ms?el('button',{class:'btn q-say',type:'button',onclick:()=>say(q.q+' '+q.o.join(', '),true)},ic('sound',''),'Prečítaj nahlas'):'');
+   opts.replaceChildren(...q.o.map((t,j)=>{const b=el('button',{class:'q-opt',type:'button',style:'--c:'+W([0,3,2,1][j%4])},el('span',{class:'q-sh','aria-hidden':'true'},SH[j%4]),el('span',{},t));b.addEventListener('click',()=>answer(b,j));return b}));
+   if(ms)say(q.q,true)}
+  function answer(b,j){const q=qs[i],all=[...opts.children],right=j===q.k;all.forEach(x=>x.disabled=true);all[q.k]?.classList.add('right');
+   if(right){ok++;streak++;best=Math.max(best,streak);b.classList.add('pop');gSnd('ok');cheer('yes')}else{hearts--;streak=0;b.classList.add('wrong');gSnd('bad');cheer('no')}
+   paintHead();const last=i+1>=qs.length||hearts<=0;const praise=['Správne!','Presne tak!','Paráda!','Trefa!'][Math.floor(Math.random()*4)];
+   const nb=el('button',{class:'btn main big',type:'button',onclick:next},last?'Pozri výsledok →':'Ďalšia otázka →');
+   foot.replaceChildren(el('p',{class:'q-why '+(right?'ok':'no')},el('b',{},right?praise:(hearts>0?'Nevadí, ideme ďalej.':'Ojoj, srdiečka došli.')),' ',q.w||('Správne je: '+q.o[q.k])),nb);nb.focus({preventScroll:true});
+   if(ms)say(right?praise:'Správne je '+q.o[q.k],true)}
+  function next(){i++;if(i>=qs.length||hearts<=0){finish('kviz',ok===qs.length?3:ok>=qs.length*.6?2:ok>0?1:0,'Správne '+ok+' z '+qs.length+(best>=3?' · najdlhšia séria '+best:''));return}show()}
+  stage(el('div',{class:'q-wrap'},head,card,opts,foot));show()}
+
+ function pexeso(deck,n,intro,face){let open=[],found=0,moves=0,lock=false;
+  const info=el('div',{class:'px-info'}),paint=()=>info.replaceChildren(el('span',{},'Ťahy ',el('b',{},String(moves))),el('span',{},'Dvojice ',el('b',{},found+' / '+n)));
+  const grid=el('div',{class:'px-grid n'+deck.length},deck.map(d=>{const b=el('button',{class:'px-card',type:'button','aria-label':'Zakrytá kartička'},el('span',{class:'px-in'},el('span',{class:'px-back',html:KLB_SVG()}),el('span',{class:'px-face '+(d.s||''),style:'--c:'+W(d.k)},face(d))));b._d=d;b.addEventListener('click',()=>flip(b));return b}));
+  function flip(b){if(lock||b.classList.contains('up'))return;b.classList.add('up');b.setAttribute('aria-label',b._d.t);gSnd('flip');if(ms)say(b._d.t);open.push(b);if(open.length<2)return;moves++;const[a,c]=open;open=[];
+   if(a._d.k===c._d.k){found++;paint();setTimeout(()=>{a.classList.add('match');c.classList.add('match');gSnd('ok');cheer('yes')},300);
+    if(found===n)setTimeout(()=>finish('pexeso',moves<=n+2?3:moves<=n*2?2:1,'Všetky dvojice za '+moves+' ťahov'),1200)}
+   else{lock=true;paint();setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');a.setAttribute('aria-label','Zakrytá kartička');c.setAttribute('aria-label','Zakrytá kartička');lock=false},1300)}}
+  paint();stage(el('div',{class:'px-wrap'},el('p',{class:'g-intro'},intro),info,grid))}
+ function playPexeso(){const n=Math.min(6,cards.length),pairs=shuffle(cards).slice(0,n);
+  pexeso(shuffle(pairs.flatMap((c,k)=>[{k,t:c.q,s:'q'},{k,t:lv===4&&c.e?c.e:c.a,s:'a'}])),n,'Otáčaj kartičky po dvoch. Nájdi otázku a jej správnu odpoveď.',
+   d=>[el('small',{},d.s==='q'?'Otázka':'Odpoveď'),el('span',{class:'px-t'+(d.t.length>70?' long':'')},d.t)])}
+ function playPicPexeso(){const n=Math.min(6,pics.length),pick=shuffle(pics).slice(0,n);
+  pexeso(shuffle(pick.flatMap((p,k)=>[{k,t:p.t,svg:p.svg},{k,t:p.t,svg:p.svg}])),n,'Otoč dve kartičky. Nájdi dva rovnaké obrázky.',
+   d=>[el('span',{class:'px-pic',html:uniqIds(d.svg)}),el('span',{class:'px-w'},d.t)])}
+
+ function playBoard(task){let tries=0;
+  const msg=el('div',{class:'g-msg',role:'status','aria-live':'polite'});
+  let sel=null;const pool=el('div',{class:'g-pool','aria-label':'Kartičky na presúvanie'});
+  const pick=c=>{if(sel)sel.classList.remove('sel');sel=sel===c?null:c;sel?.classList.add('sel');if(sel)gSnd('tap')};
+  const chip=(t,key)=>{const c=typeof t==='object'?el('button',{class:'g-chip pic',type:'button','data-k':key,'aria-label':t.t},el('span',{class:'gp',html:uniqIds(t.svg)}),el('small',{},t.t)):el('button',{class:'g-chip',type:'button','data-k':key},t);if(typeof t==='object')c.addEventListener('click',()=>say(t.t));c.addEventListener('click',e=>{e.stopPropagation();if(c.dataset.moved){delete c.dataset.moved;return}const z=c.closest('.g-drop');if(sel&&sel!==c&&z){if(z.classList.contains('one'))pool.append(c);drop(z);return}if(sel&&sel!==c&&c.closest('.g-pool')&&sel.closest('.g-drop')){drop(pool);return}pick(c)});drag(c);return c};
+  const drop=(target)=>{if(!sel)return;target.append(sel);sel.classList.remove('sel','ok','bad');sel=null;msg.textContent='';gSnd('flip')};
+  function drag(c){let sx,sy,ghost=null,moved=false;
+   c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=false;c.setPointerCapture(e.pointerId)});
+   c.addEventListener('pointermove',e=>{if(sx==null)return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;
+    if(!moved){moved=true;ghost=c.cloneNode(true);ghost.classList.add('ghost');document.body.append(ghost);c.classList.add('lift')}
+    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    document.querySelectorAll('.g-drop.hover,.g-pool.hover').forEach(x=>x.classList.remove('hover'));ghost.hidden=true;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.g-drop,.g-pool');ghost.hidden=false;t?.classList.add('hover')});
+   const end=e=>{if(sx==null)return;sx=null;if(!moved)return;ghost.hidden=true;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.g-drop,.g-pool,.g-chip');ghost.remove();c.classList.remove('lift');document.querySelectorAll('.g-drop.hover,.g-pool.hover').forEach(x=>x.classList.remove('hover'));c.dataset.moved='1';setTimeout(()=>delete c.dataset.moved,60);
+    if(!t)return;sel=c;if(t.classList.contains('g-chip')&&t.parentElement.classList.contains('g-order')){t.parentElement.insertBefore(c,t);c.classList.remove('ok','bad');sel=null;gSnd('flip')}else drop(t.classList.contains('g-chip')?t.parentElement:t)};
+   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',()=>{sx=null;ghost?.remove();c.classList.remove('lift')})}
+  let board,check,intro;
+  if(task.kind==='sort'){
+   intro=task.pic?'Ťukni na obrázok a potom na skupinu, kam patrí.':'Roztrieď kartičky do správnych skupín. Ťukni na kartičku a potom na skupinu, alebo ju potiahni.';if(task.pic)say(intro,true);
+   const all=task.bins.flatMap((b,i)=>b.items.map(t=>[t,i]));shuffle(all).forEach(([t,i])=>pool.append(chip(t,i)));
+   board=el('div',{class:'g-bins'},task.bins.map((b,i)=>{const z=el('div',{class:'g-drop','data-k':i,tabindex:0,role:'button','aria-label':'Skupina '+b.name});z.addEventListener('click',()=>drop(z));z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();drop(z)}});const h=el('h3',{},b.name);if(task.pic)h.addEventListener('click',()=>say(b.name,true));return el('div',{class:'g-bin',style:'--c:'+W(i)},h,z)}));
+   check=()=>{let ok=0,n=0;board.querySelectorAll('.g-drop').forEach(z=>z.querySelectorAll('.g-chip').forEach(c=>{n++;const good=c.dataset.k===z.dataset.k;c.classList.toggle('ok',good);c.classList.toggle('bad',!good);if(good)ok++;else setTimeout(()=>{pool.append(c);c.classList.remove('bad')},1400)}));return[ok,all.length,n]};
+  }else if(task.kind==='order'){
+   intro=task.label||'Zoraď kartičky v správnom poradí. Potiahni kartičku na iné miesto alebo ťukni na dve kartičky a vymenia sa.';
+   const items=task.items.map((t,i)=>[t,i]);let mix=shuffle(items);if(mix.every((x,i)=>x[1]===i))mix=mix.reverse();
+   const row=el('div',{class:'g-order'});mix.forEach(([t,i])=>row.append(chip(t,i)));
+   row.addEventListener('click',e=>{const c=e.target.closest('.g-chip');if(!c||c===sel)return;if(sel&&sel!==c&&!c.dataset.moved){const a=sel,ph=document.createComment('');a.replaceWith(ph);c.replaceWith(a);ph.replaceWith(c);a.classList.remove('sel');c.classList.remove('sel');sel=null;gSnd('flip');row.querySelectorAll('.g-chip').forEach(x=>x.classList.remove('ok','bad'));e.stopPropagation()}},true);
+   board=row;
+   check=()=>{let ok=0;const cs=[...row.querySelectorAll('.g-chip')];cs.forEach((c,i)=>{const g=+c.dataset.k===i;c.classList.toggle('ok',g);c.classList.toggle('bad',!g);if(g)ok++});return[ok,cs.length,cs.length]};
+  }else{
+   intro='Spoj otázku so správnou odpoveďou. Ťukni na odpoveď a potom na otázku, alebo ju potiahni.';
+   shuffle(task.pairs.map((p,i)=>[p[1],i])).forEach(([t,i])=>pool.append(chip(t,i)));
+   board=el('div',{class:'g-pairs'},task.pairs.map((p,i)=>{const z=el('div',{class:'g-drop one','data-k':i,tabindex:0,role:'button','aria-label':'Odpoveď na: '+p[0]});z.addEventListener('click',()=>{if(sel&&z.firstChild)pool.append(z.firstChild);drop(z)});z.addEventListener('keydown',e=>{if(e.key==='Enter'){if(sel&&z.firstChild)pool.append(z.firstChild);drop(z)}});return el('div',{class:'g-pair',style:'--c:'+W(i)},el('b',{},p[0]),z)}));
+   check=()=>{let ok=0,n=0;board.querySelectorAll('.g-drop').forEach(z=>{const c=z.querySelector('.g-chip');if(!c)return;n++;const g=c.dataset.k===z.dataset.k;c.classList.toggle('ok',g);c.classList.toggle('bad',!g);if(g)ok++;else setTimeout(()=>{pool.append(c);c.classList.remove('bad')},1400)});return[ok,task.pairs.length,n]};
+  }
+  pool.addEventListener('click',()=>drop(pool));
+  const prog=el('div',{class:'g-prog'},el('i',{}));
+  const checkB=el('button',{class:'btn main big',type:'button',onclick(){const[ok,all,n]=check();tries++;prog.firstChild.style.width=Math.round(ok/all*100)+'%';
+   if(ok===all){msg.textContent='Výborne, všetko sedí!';msg.className='g-msg win';setTimeout(()=>finish(task.kind,tries===1?3:tries===2?2:1,tries===1?'Všetko správne na prvý pokus':'Všetko správne na '+tries+'. pokus'),900);return}
+   gSnd(ok>0?'tap':'bad');cheer('no');msg.className='g-msg';msg.textContent=n<all?`Správne ${ok} z ${all}. Ešte nie je všetko na svojom mieste.`:`Správne ${ok} z ${all}. Červené kartičky skús inam.`}},'Skontrolovať');
+  stage(el('div',{class:'g-wrap'},el('p',{class:'g-intro'},intro),prog,task.kind==='order'?'':pool,board,el('div',{class:'g-foot'},checkB,msg)))}
+
+ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const box=el('div',{class:'g-conf','aria-hidden':'true'});for(let i=0;i<60;i++){const s=el('i',{style:`left:${Math.random()*100}%;background:${W(i)};animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)`});box.append(s)}ov.append(box);setTimeout(()=>box.remove(),2600)}
+ window.__klbkoGame={games:games.map(g=>g.k),run,hub,finish};
+ hub();
 }
 
 /* ---------- knižnica pripravených tém ---------- */

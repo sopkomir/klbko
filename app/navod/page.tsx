@@ -20,7 +20,7 @@ const TOOLS: [string, string][] = [
   ['Zjednodušená (ŠVVP)', 'Krátke vety a bežné slová pre žiakov so špeciálnymi výchovno-vzdelávacími potrebami. Môžete ju dať aj žiakom, ktorí ešte dobre nečítajú po slovensky.'],
   ['Zakryť pojmy', 'Časti pomôcky sa zakryjú a odkrývate ich ťuknutím. Výborné na tipovanie a opakovanie.'],
   ['Na tabuľu', 'Pomôcka na celú obrazovku interaktívnej tabule alebo projektora, s veľkým písmom.'],
-  ['Zahraj sa', 'Žiaci triedia kartičky do skupín, zoraďujú kroky alebo spájajú otázky s odpoveďami. Ťukaním alebo ťahaním prstom, na tablete aj na interaktívnej tabuli. Hra vychádza z práve otvorenej podoby a úrovne.'],
+  ['Zahraj sa', 'Otvorí Herňu so sprievodcom Klbkom. Pri každej téme je Kvízová výprava (tri srdiečka, séria správnych odpovedí), Pexeso (v MŠ s obrázkami a čítaním nahlas) a podľa témy Triedička, Poradie alebo Spájačka. Za hru dieťa získa až 3 hviezdičky, pamätajú sa v prehliadači. Pod hrami je zvedavá otázka „Vedel si?“ a odkazy Objavuj ďalej na overené stránky pre deti (Wikipédia, Khan Academy, PhET, Web umenia, Scratch a ďalšie podľa predmetu). Funguje aj v odkaze pre žiakov.'],
   ['Prehrať', 'Tabuľa odkrýva pomôcku krok za krokom s popisom. Hodí sa na pokojný výklad.'],
   ['Pre žiakov', 'Vytvorí QR kód a odkaz. Žiaci ho otvoria na tablete alebo mobile bez účtu a prihlasovania.'],
   ['Tlač', 'Pracovný list s doplňovaním, kľúč riešení a metodický list pre vás. Uložíte ho aj ako PDF.'],

@@ -1,0 +1,265 @@
+// Dávka 14 (14. 12.): 10 tém v predmetoch s najmenej témami (hudobná, občianska, cudzí jazyk, telesná, Človek a svet práce, výtvarná, informatika). Scény v sceny-davka14.mjs.
+const G = (primer, steps, traps, qa) => ({ primer, steps: steps.map(([time, d, check, say]) => (say ? { time, do: d, say, check } : { time, do: d, check })), traps, qa });
+const M = (goals, plan, ask) => ({ goals, plan, ask });
+const PLACE = '<svg viewBox="0 0 1200 640"><rect width="1200" height="640" fill="#fff"><animate attributeName="opacity" values="1;1" dur="1s" repeatCount="indefinite"/></rect></svg>';
+const pt = (t, d, e, ic, l) => ({ t, d, e, ic, x: 50, y: 50, ...(l ? { l } : {}) });
+const Q = (q, o, w) => ({ q, o, k: 0, w });
+const C = (q, a, l) => (l ? { q, a, l } : { q, a });
+const K = (t, l) => (l ? { t, l } : { t });
+
+export default [
+/* 1 */
+{
+ id: 'hlas-spev', title: 'Hlas a spev: ako spievať zdravo', aka: ['Hlas', 'Spev', 'Hlasová hygiena', 'Dýchanie pri speve', 'Hlasivky', 'Rozospievanie'], subject: 'Hudobná výchova', grade: 6, kind: 'proces', rec: 'scene',
+ why: 'Speváčka na pódiu: pľúca sa nadychujú, hlasivky kmitajú, zvuk letí do sály. Žiaci vidia, odkiaľ sa hlas berie a prečo treba dýchať do brucha.',
+ alts: [['timeline', 'Keď ide o postup rozospievania.'], ['cards', 'Na pojmy.'], ['quiz', 'Na overenie.']],
+ std: ['S2301', 'S2305'],
+ method: M(['Žiak opíše, ako vzniká hlas: dych, hlasivky, rezonancia.', 'Žiak dodržiava zásady hlasovej hygieny.', 'Žiak sa rozospieva a zaspieva pieseň v primeranej polohe.'],
+  [['5 min', 'Zahrajte sa: povedzte „ahoj“ šeptom, normálne a spevom. Čo sa mení?'], ['10 min', 'Animácia: cesta hlasu.'], ['20 min', 'Rozospievanie a pieseň.'], ['10 min', 'Pravidlá zdravého hlasu, kvíz.']],
+  ['Prečo nás bolí hrdlo po kriku?', 'Prečo spevák pije vodu a nie ľadovú kolu?']),
+ guide: G('Hlas vzniká vo hrtane. Vzduch z pľúc prúdi cez hlasivky, dve pružné riasy, ktoré sa pri speve priblížia a rozkmitajú. Rýchlejšie kmitanie znamená vyšší tón, pomalšie nižší. Zvuk zosilnia a zafarbia dutiny: hrdlo, ústa a nos (rezonancia). Základom je dych: pri speve dýchame do brucha a bokov, bránica sa pri nádychu stiahne a klesne, pri speve vzduch vypúšťame pomaly a rovnomerne. Dobré je vzpriamené, uvoľnené držanie tela, uvoľnená sánka a ramená. Hlasová hygiena: nekričať, nespievať nad svoje možnosti, piť obyčajnú vodu, pred spevom sa rozospievať (bzučanie, sirénky, stupnice), pri chrapote a bolesti hrdla hlas šetriť a nešepkať nasilu. Hlasy delíme podľa výšky: soprán, alt, tenor, bas. U chlapcov sa v puberte hlas mení (mutácia), vtedy treba spievať opatrne v pohodlnej polohe.',
+  [['5 min', 'Šepot, reč, spev: čo sa mení.', 'Žiaci opíšu rozdiel.'], ['10 min', 'Animácia, ťuknutím na časti.', 'Žiak opíše cestu hlasu.', 'Čo kmitá, keď spievame?'], ['20 min', 'Rozospievanie: bzučanie, sirénka, stupnica, potom pieseň.', 'Trieda spieva uvoľnene.'], ['10 min', 'Pravidlá zdravého hlasu, kvíz.', 'Žiak vymenuje tri pravidlá.']],
+  [['Hlas vzniká v ústach.', 'Hlas vzniká kmitaním hlasiviek v hrtane, ústa ho len tvarujú.'], ['Pri speve treba dvíhať ramená.', 'Dýchame do brucha a bokov, ramená sú uvoľnené.'], ['Šepot hlas šetrí.', 'Nasilu šepkať hlasivky namáha, lepšie je hovoriť potichu a málo.']],
+  [['Prečo sa chlapcom mení hlas?', 'V puberte rastie hrtan a hlasivky sa predĺžia, preto hlas klesne asi o oktávu.'], ['Koľko kmitov urobia hlasivky?', 'Pri tóne a1 kmitajú 440-krát za sekundu.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Pľúca', 'Zásobáreň vzduchu. Pri speve vzduch vydychujeme pomaly.', 'Tu je vzduch.', 'cloud'),
+   pt('Bránica', 'Sval pod pľúcami. Pri nádychu klesne, brucho sa vyklene.', 'Dýchame do brucha.', 'cell'),
+   pt('Hlasivky', 'Dve pružné riasy v hrtane. Kmitajú a vzniká tón.', 'Tu vzniká hlas.', 'bolt'),
+   pt('Rezonancia', 'Hrdlo, ústa a nos hlas zosilnia a zafarbia.', 'Hlas zosilnie.', 'star'),
+   pt('Speváčka', 'Vzpriamené, uvoľnené držanie tela.', 'Stojíme rovno.', 'people'),
+   pt('Voda', 'Obyčajná voda zvlhčí hlasivky.', 'Pijeme vodu.', 'drop', 2)] },
+  timeline: { note: 'Rozospievanie', events: [{ y: '1', t: 'Vzpriamiť sa, uvoľniť ramená a sánku.', e: 'Postoj', ic: 'people' }, { y: '2', t: 'Nádych do brucha, pomalý výdych na „sss“.', e: 'Dych', ic: 'cloud' }, { y: '3', t: 'Bzučanie so zavretými ústami.', e: 'Bzučanie', ic: 'bolt' }, { y: '4', t: 'Sirénka zdola nahor a späť.', e: 'Sirénka', ic: 'star' }, { y: '5', t: 'Stupnica a pieseň v pohodlnej polohe.', e: 'Spev', ic: 'people' }] },
+  cards: [C('Kde vzniká hlas?', 'v hrtane, kmitaním hlasiviek'), C('Kam dýchame pri speve?', 'do brucha a bokov'), C('Čo je rezonancia?', 'zosilnenie hlasu v dutinách hrdla, úst a nosa'), C('Čo piť pred spevom?', 'obyčajnú vodu'), C('Čo je mutácia?', 'zmena hlasu v puberte', 2)],
+  quiz: [Q('Tón vzniká, keď kmitajú…', ['hlasivky', 'zuby', 'pľúca'], 'Hlasivky v hrtane.'), Q('Pri speve dýchame…', ['do brucha a bokov', 'len plytko do hrudníka', 'vôbec nie'], 'Bráničné dýchanie.'), Q('Hlasu škodí najviac…', ['krik', 'rozospievanie', 'pitie vody'], 'Krik namáha hlasivky.'), Q('Najvyšší ženský hlas je…', ['soprán', 'bas', 'tenor'], 'Soprán.')],
+  vvn: { know: ['Čo robíš, keď ťa bolí hrdlo?'], want: ['Čo ťa zaujíma na speve?'], learned: ['Napíš tri pravidlá zdravého hlasu.'] } } },
+/* 2 */
+{
+ id: 'ludovy-tanec', title: 'Ľudový tanec: kroky, pár a kapela', aka: ['Ľudový tanec', 'Čardáš', 'Odzemok', 'Tanec v páre', 'Folklór', 'Ľudová hudba'], subject: 'Hudobná výchova', grade: 5, kind: 'pojmy', rec: 'scene',
+ why: 'Pódium s ľudovou kapelou a tanečníkmi v krojoch. Pod nohami sa rozsvecujú stopy krokov, aby žiaci videli, ako sa tanec skladá z motívov.',
+ alts: [['mind', 'Keď triedite tance a nástroje.'], ['cards', 'Na pojmy.'], ['quiz', 'Na overenie.']],
+ std: ['S2287'],
+ method: M(['Žiak pomenuje typické slovenské ľudové tance.', 'Žiak predvedie prísunový krok a jednoduchý motív v páre.', 'Žiak priradí nástroje ľudovej kapely.'],
+  [['5 min', 'Ukážka: čo počuješ, je to pochod alebo tanec?'], ['10 min', 'Pódium: tanečníci a kapela.'], ['20 min', 'Nácvik krokov v kruhu a v pároch.'], ['10 min', 'Kvíz a reflexia.']],
+  ['Prečo sa tancovalo na svadbách a dožinkách?', 'Ktorý tanec by si chcel vedieť?']),
+ guide: G('Ľudový tanec vznikal na dedinách pri svadbách, fašiangoch, dožinkách a zábavách. Skladá sa z tanečných motívov, krátkych opakovaných krokov, ktoré tanečníci spájajú podľa hudby. Na Slovensku sú známe tance: čardáš (párový, pomalá a rýchla časť), odzemok (mužský tanec s výskokmi a valaškou), verbunk (mužský náborový tanec), karička (dievčenský tanec v kruhu), polka (rýchly párový tanec v dvojdobom takte). Základné kroky sú chôdza a beh v rytme, prísunový krok vpred, vzad a do strany, poskok a podupy. Tanečníci tancujú v krojoch, ktoré sa líšia podľa regiónu. Hudbu hrá ľudová kapela: prímáš (prvé husle) vedie melódiu, kontry (druhé husle alebo viola) hrajú rytmus, basa dáva basový základ, cimbal alebo heligónka dopĺňajú. Folklórne súbory (napríklad Lúčnica, SĽUK) a festivaly (Východná, Detva) tradíciu udržiavajú.',
+  [['5 min', 'Hudobná ukážka, tlieskanie rytmu.', 'Žiaci zachytia pulz.'], ['10 min', 'Pódium, ťuknutím na tanečníkov a nástroje.', 'Žiak pomenuje dva tance.', 'Kto vedie melódiu v kapele?'], ['20 min', 'Prísunový krok v kruhu, potom motív v páre.', 'Dvojica zatancuje motív.'], ['10 min', 'Kvíz, čo nás bavilo.', 'Žiak zhodnotí pohyb.']],
+  [['Ľudový tanec je jeden pohyb.', 'Skladá sa z motívov, ktoré sa opakujú a spájajú.'], ['Odzemok tancujú dievčatá.', 'Odzemok je mužský tanec, dievčatá tancujú napríklad karičku.'], ['Prímáš je bubeník.', 'Prímáš hrá prvé husle a vedie kapelu.']],
+  [['Prečo sa volá odzemok?', 'Tanečník sa často dotýka zeme alebo sa od nej odráža pri výskokoch.'], ['Koľko krojov má Slovensko?', 'Stovky, takmer každá obec mala svoj variant.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Tanečný pár', 'Čardáš tancuje pár, začína pomaly a zrýchľuje.', 'Tancujú dvaja.', 'people'),
+   pt('Prímáš', 'Prvé husle, vedie melódiu a celú kapelu.', 'Hrá na husle.', 'star'),
+   pt('Heligónka', 'Ťahací nástroj, dopĺňa harmóniu.', 'Ťahá a tlačí.', 'star'),
+   pt('Basa', 'Dáva basový základ a rytmus.', 'Hlboké tóny.', 'star'),
+   pt('Kroky', 'Prísunový krok, poskok a podup podľa rytmu.', 'Kroky v rytme.', 'map'),
+   pt('Kroj', 'Odev podľa regiónu, každý kraj má iný.', 'Pekné šaty.', 'crown', 2)] },
+  mind: { center: 'Ľudový tanec', branches: [{ t: 'Tance', ic: 'people', kids: [K('čardáš'), K('odzemok'), K('karička'), K('polka', 2)] }, { t: 'Kroky', ic: 'map', kids: [K('prísunový krok'), K('poskok'), K('podup', 2)] }, { t: 'Kapela', ic: 'star', kids: [K('prímáš'), K('kontry'), K('basa'), K('cimbal', 2)] }, { t: 'Kde', ic: 'castle', kids: [K('svadby, fašiangy'), K('festival Východná', 2)] }] },
+  cards: [C('Ktorý tanec je mužský s výskokmi?', 'odzemok'), C('Kto vedie ľudovú kapelu?', 'prímáš, prvé husle'), C('Čo je tanečný motív?', 'krátky opakovaný sled krokov'), C('Ako sa volá dievčenský tanec v kruhu?', 'karička'), C('Uveď folklórny festival.', 'Východná alebo Detva', 2)],
+  quiz: [Q('Čardáš je tanec…', ['v páre', 'len pre mužov', 'bez hudby'], 'Párový tanec.'), Q('Prímáš hrá na…', ['husle', 'bubon', 'flautu'], 'Prvé husle.'), Q('Tanec sa skladá z…', ['motívov', 'nôt', 'slov'], 'Motívy krokov.'), Q('Odzemok tancujú…', ['muži', 'len deti', 'dievčatá'], 'Mužský tanec.')],
+  vvn: { know: ['Videl si niekedy folklórny súbor?'], want: ['Ktorý tanec sa chceš naučiť?'], learned: ['Opíš prísunový krok.'] } } },
+/* 3 */
+{
+ id: 'demokracia-volby', title: 'Demokracia a voľby', aka: ['Demokracia', 'Voľby', 'Parlament', 'Národná rada', 'Deľba moci', 'Sloboda slova'], subject: 'Občianska náuka', grade: 8, kind: 'pojmy', rec: 'scene',
+ why: 'Volebná miestnosť a parlament: hlasovací lístok padá do urny, poslanecké kreslá sa zapĺňajú. Žiaci vidia, ako sa hlas občana mení na moc v štáte.',
+ alts: [['venn', 'Keď porovnávate demokraciu a diktatúru.'], ['cards', 'Na pojmy.'], ['quiz', 'Na overenie.']],
+ std: ['S970'],
+ method: M(['Žiak vysvetlí znaky demokracie.', 'Žiak opíše priebeh volieb.', 'Žiak porovná demokraciu a autoritatívny režim.'],
+  [['5 min', 'Hlasovanie v triede: kam na výlet?'], ['15 min', 'Scéna: voľby a parlament.'], ['15 min', 'Vennov diagram: demokracia a diktatúra.'], ['10 min', 'Kvíz a diskusia.']],
+  ['Prečo sú voľby tajné?', 'Čo by sa stalo, keby nikto nechodil voliť?']),
+ guide: G('Demokracia znamená vláda ľudu (z gréčtiny démos, ľud, a kratos, vláda). Občania vládnu priamo (referendum) alebo nepriamo cez zvolených zástupcov. Znaky demokracie: slobodné, tajné, všeobecné a rovné voľby, viac politických strán, deľba moci (zákonodarná: Národná rada SR, výkonná: vláda a prezident, súdna: nezávislé súdy), ústava ako najvyšší zákon, ochrana ľudských práv a menšín, sloboda slova a tlače. Voľby na Slovensku: voliť môže občan od 18 rokov, v miestnosti dostane hlasovacie lístky, za plentou (zástenou) si vyberie, lístok vloží do obálky a obálku do urny. Do Národnej rady sa volí 150 poslancov na 4 roky. Autoritatívny režim alebo diktatúra má jednu stranu alebo vodcu, voľby sú nefér alebo žiadne, médiá sú cenzurované a kritici prenasledovaní. Slovensko zažilo nedemokratické obdobia (vojnový štát, komunistický režim do roku 1989).',
+  [['5 min', 'Hlasovanie o výlete zdvihnutím ruky a potom tajne.', 'Žiaci porovnajú výsledok.'], ['15 min', 'Scéna, ťuknutím na prvky.', 'Žiak opíše priebeh volieb.', 'Prečo sa volí za plentou?'], ['15 min', 'Vennov diagram.', 'Žiak uvedie tri rozdiely.'], ['10 min', 'Kvíz a diskusia.', 'Žiak zdôvodní význam volieb.']],
+  [['Demokracia znamená, že väčšina môže všetko.', 'Aj väčšina musí rešpektovať ústavu, práva a menšiny.'], ['Voliť môže každý od 15 rokov.', 'Voliť do parlamentu môže občan od 18 rokov.'], ['Súdy riadi vláda.', 'Súdy sú nezávislé, je to deľba moci.']],
+  [['Koľko poslancov má Národná rada?', '150, volia sa na 4 roky.'], ['Čo je referendum?', 'Hlasovanie občanov priamo o konkrétnej otázke.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Volebná urna', 'Sem sa vkladá obálka s hlasovacím lístkom.', 'Sem dáme hlas.', 'book'),
+   pt('Plenta', 'Za zástenou si volič vyberá tajne.', 'Tajná voľba.', 'cross'),
+   pt('Parlament', 'Národná rada SR, 150 poslancov, prijíma zákony.', 'Tu sa robia zákony.', 'castle'),
+   pt('Súd', 'Nezávislé súdy, súdna moc.', 'Spravodlivosť.', 'crown'),
+   pt('Sloboda slova', 'Médiá môžu kritizovať moc.', 'Môžeme povedať názor.', 'people'),
+   pt('Ústava', 'Najvyšší zákon štátu.', 'Najdôležitejší zákon.', 'book', 2)] },
+  venn: { a: 'Demokracia', b: 'Diktatúra', left: [K('slobodné voľby'), K('viac strán'), K('nezávislé súdy'), K('sloboda tlače', 2)], mid: [K('štát má zákony'), K('vláda a armáda', 2)], right: [K('jedna strana alebo vodca'), K('cenzúra'), K('prenasledovanie kritikov'), K('nefér voľby', 2)] },
+  cards: [C('Čo znamená demokracia?', 'vláda ľudu'), C('Od koľkých rokov sa volí do parlamentu?', 'od 18'), C('Koľko poslancov má Národná rada?', '150'), C('Uveď tri moci v štáte.', 'zákonodarná, výkonná, súdna'), C('Čo je referendum?', 'priame hlasovanie občanov o otázke', 2)],
+  quiz: [Q('Voľby v demokracii sú…', ['tajné a slobodné', 'verejné a povinné pre deti', 'bez kandidátov'], 'Tajné a slobodné.'), Q('Zákony na Slovensku prijíma…', ['Národná rada SR', 'súd', 'polícia'], 'Parlament.'), Q('Diktatúru poznáme podľa…', ['cenzúry', 'viacerých strán', 'nezávislých súdov'], 'Cenzúra.'), Q('Najvyšší zákon štátu je…', ['ústava', 'školský poriadok', 'vyhláška'], 'Ústava.')],
+  vvn: { know: ['Kto u vás doma chodí voliť?'], want: ['Čo by si zmenil, keby si bol poslanec?'], learned: ['Opíš priebeh volieb v piatich krokoch.'] } } },
+/* 4 */
+{
+ id: 'prava-dietata', title: 'Ľudské práva a práva dieťaťa', aka: ['Ľudské práva', 'Práva dieťaťa', 'Dohovor o právach dieťaťa', 'Všeobecná deklarácia ľudských práv', 'Povinnosti'], subject: 'Občianska náuka', grade: 7, kind: 'pojmy', rec: 'scene',
+ why: 'Mesto detských práv: škola, nemocnica, domov, ihrisko a megafón. Pri každom mieste svieti právo, ktoré tam chráni dieťa.',
+ alts: [['mind', 'Keď triedite práva.'], ['cards', 'Na pojmy.'], ['quiz', 'Na overenie.']],
+ std: ['S1145'],
+ method: M(['Žiak vymenuje základné ľudské práva a práva dieťaťa.', 'Žiak vysvetlí vzťah práv a povinností.', 'Žiak rozpozná porušovanie práv a vie, kde hľadať pomoc.'],
+  [['5 min', 'Čo potrebuje každé dieťa na svete?'], ['15 min', 'Mesto práv.'], ['15 min', 'Situácie: je právo porušené?'], ['10 min', 'Kde hľadať pomoc, kvíz.']],
+  ['Prečo deti potrebujú zvláštne práva?', 'Aké povinnosti patria k právu na vzdelanie?']),
+ guide: G('Ľudské práva má každý človek od narodenia, bez ohľadu na pôvod, farbu pleti, náboženstvo či pohlavie. Všeobecnú deklaráciu ľudských práv prijala OSN v roku 1948 po hrôzach druhej svetovej vojny. Patrí sem právo na život, slobodu, rovnosť pred zákonom, slobodu myslenia, slova a náboženstva, zákaz mučenia a otroctva. Dohovor o právach dieťaťa (OSN, 1989) chráni každého do 18 rokov: právo na život a zdravie, vzdelanie, rodinu, meno a štátne občianstvo, hru a oddych, vyjadriť názor vo veciach, ktoré sa ho týkajú, ochranu pred násilím, šikanovaním a zneužívaním, ochranu pred ťažkou prácou. Práva idú ruka v ruke s povinnosťami a s rešpektom k právam iných: moja sloboda končí tam, kde začína sloboda druhého. Keď sú práva porušené, dieťa môže požiadať o pomoc rodičov, učiteľa, školského psychológa, Linku detskej istoty (116 111) alebo komisára pre deti.',
+  [['5 min', 'Brainstorm potrieb dieťaťa.', 'Trieda spíše desať potrieb.'], ['15 min', 'Mesto práv, ťuknutím na miesta.', 'Žiak priradí právo k miestu.', 'Ktoré právo chráni škola?'], ['15 min', 'Situačné karty: porušené alebo nie?', 'Skupina zdôvodní rozhodnutie.'], ['10 min', 'Kontakty pomoci, kvíz.', 'Žiak vie číslo 116 111.']],
+  [['Práva má len dospelý.', 'Ľudské práva má každý od narodenia, deti majú aj zvláštnu ochranu.'], ['Právo znamená, že môžem všetko.', 'Moje práva končia tam, kde začínajú práva iných.'], ['Keď ma šikanujú, musím to zvládnuť sám.', 'Mám právo na ochranu a pomoc, treba to povedať dospelému.']],
+  [['Kedy vznikol Dohovor o právach dieťaťa?', 'V roku 1989, Slovensko ho dodržiava ako záväzok.'], ['Kam zavolať, keď nemám komu povedať?', 'Linka detskej istoty 116 111, je bezplatná.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Škola', 'Právo na vzdelanie.', 'Môžem sa učiť.', 'book'),
+   pt('Nemocnica', 'Právo na zdravie a lekársku starostlivosť.', 'Lekár mi pomôže.', 'cross'),
+   pt('Domov', 'Právo na rodinu, meno a bezpečný domov.', 'Mám rodinu.', 'castle'),
+   pt('Ihrisko', 'Právo na hru a oddych.', 'Môžem sa hrať.', 'sun'),
+   pt('Môj názor', 'Právo vyjadriť názor vo veciach, ktoré sa ma týkajú.', 'Poviem, čo si myslím.', 'people'),
+   pt('Ochrana', 'Právo na ochranu pred násilím a šikanovaním.', 'Nikto mi nesmie ubližovať.', 'crown')] },
+  mind: { center: 'Práva dieťaťa', branches: [{ t: 'Prežitie', ic: 'cross', kids: [K('život'), K('zdravie'), K('jedlo a voda', 2)] }, { t: 'Rozvoj', ic: 'book', kids: [K('vzdelanie'), K('hra a oddych'), K('kultúra', 2)] }, { t: 'Ochrana', ic: 'crown', kids: [K('pred násilím'), K('pred šikanovaním'), K('pred ťažkou prácou', 2)] }, { t: 'Účasť', ic: 'people', kids: [K('vyjadriť názor'), K('byť vypočutý', 2)] }] },
+  cards: [C('Kedy prijala OSN Všeobecnú deklaráciu ľudských práv?', 'v roku 1948'), C('Do koľkých rokov platí Dohovor o právach dieťaťa?', 'do 18 rokov'), C('Ktoré právo chráni ihrisko?', 'právo na hru a oddych'), C('Kam zavolať o pomoc?', 'Linka detskej istoty 116 111'), C('Čo patrí k právu na vzdelanie?', 'povinnosť chodiť do školy a učiť sa', 2)],
+  quiz: [Q('Ľudské práva má…', ['každý človek od narodenia', 'len dospelý', 'len občan EÚ'], 'Každý.'), Q('Dohovor o právach dieťaťa prijala…', ['OSN', 'obec', 'škola'], 'OSN v roku 1989.'), Q('Šikanovanie porušuje právo na…', ['ochranu', 'hru', 'meno'], 'Ochrana.'), Q('Moje práva končia tam…', ['kde začínajú práva iných', 'kde chcem', 'nikde'], 'Rešpekt k iným.')],
+  vvn: { know: ['Aké práva už poznáš?'], want: ['Ktoré právo je pre teba najdôležitejšie?'], learned: ['Priraď k trom právam jednu povinnosť.'] } } },
+/* 5 */
+{
+ id: 'free-time-en', title: 'Free time and hobbies', aka: ['Free time', 'Hobbies', 'Voľný čas po anglicky', 'Záľuby', 'I like…ing'], subject: 'Cudzí jazyk', grade: 5, kind: 'pojmy', rec: 'scene',
+ why: 'Park plný detí: jedno bicykluje, ďalšie hrá futbal, gitaru, číta, maľuje alebo púšťa šarkana. Každá záľuba má anglickú vetu na zopakovanie.',
+ alts: [['mind', 'Keď triedite záľuby.'], ['cards', 'Na slovíčka.'], ['quiz', 'Na overenie.']],
+ std: ['S3192', 'S3194'],
+ method: M(['Žiak pomenuje po anglicky osem záľub.', 'Žiak povie, čo rád robí: I like riding a bike.', 'Žiak sa opýta spolužiaka: What do you do in your free time?'],
+  [['5 min', 'Pantomíma: ukáž záľubu, trieda háda po anglicky.'], ['10 min', 'Park so záľubami.'], ['20 min', 'Rozhovory vo dvojiciach, prieskum v triede.'], ['10 min', 'Pexeso a kvíz.']],
+  ['What do you like doing?', 'What don\'t you like doing?']),
+ guide: G('Slovná zásoba: ride a bike (bicyklovať), play football (hrať futbal), play the guitar (hrať na gitare), read books (čítať knihy), paint (maľovať), fly a kite (púšťať šarkana), play computer games (hrať počítačové hry), swim (plávať), dance (tancovať), listen to music (počúvať hudbu). Pri športoch s loptou používame play bez člena (play football, play basketball), pri hudobných nástrojoch play the (play the guitar, play the piano). Po slovesách like, love, enjoy, hate pridávame -ing: I like reading. I love swimming (zdvojené m). I don\'t like dancing. Otázky: What do you do in your free time? Do you like painting? Yes, I do. / No, I don\'t. What\'s your hobby? My hobby is fishing. Frekvencia: always, often, sometimes, never: I often ride my bike.',
+  [['5 min', 'Pantomíma záľub.', 'Trieda háda anglicky.'], ['10 min', 'Park, ťuknutím na deti.', 'Žiak opakuje vety.', 'What is she doing?'], ['20 min', 'Prieskum: Do you like…? Zapisovanie čiarok.', 'Žiak položí päť otázok.'], ['10 min', 'Pexeso v herni a kvíz.', 'Žiak spojí slovo a význam.']],
+  [['I like read.', 'Po like pridávame -ing: I like reading.'], ['I play the football.', 'Pri športoch bez člena: I play football.'], ['I play guitar.', 'Pri nástrojoch s členom: I play the guitar.']],
+  [['Prečo swimming má dve m?', 'Krátka samohláska a jedna spoluhláska na konci: spoluhláska sa zdvojí (swim – swimming, run – running).'], ['Ako povedať, že niečo neznášam?', 'I hate… alebo I don\'t like… + -ing.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Riding a bike', 'bicyklovať. I like riding my bike in the park.', 'bicykel', 'map'),
+   pt('Playing football', 'hrať futbal. We play football after school.', 'futbal', 'star'),
+   pt('Playing the guitar', 'hrať na gitare. She plays the guitar.', 'gitara', 'star'),
+   pt('Reading', 'čítať. I love reading books.', 'čítanie', 'book'),
+   pt('Painting', 'maľovať. He enjoys painting.', 'maľovanie', 'sun'),
+   pt('Flying a kite', 'púšťať šarkana. We fly a kite in autumn.', 'šarkan', 'cloud', 2)] },
+  mind: { center: 'Free time', branches: [{ t: 'Sports', ic: 'star', kids: [K('play football'), K('ride a bike'), K('swim', 2)] }, { t: 'Music', ic: 'star', kids: [K('play the guitar'), K('sing'), K('listen to music', 2)] }, { t: 'Art', ic: 'sun', kids: [K('paint'), K('draw', 2)] }, { t: 'At home', ic: 'castle', kids: [K('read books'), K('play computer games', 2)] }] },
+  cards: [C('bicyklovať', 'ride a bike'), C('hrať na gitare', 'play the guitar'), C('Čo dáme za like?', 'sloveso s -ing: I like reading'), C('púšťať šarkana', 'fly a kite'), C('What do you do in your free time?', 'Čo robíš vo voľnom čase?', 2), C('maľovať', 'paint')],
+  quiz: [Q('Správne je:', ['I like reading.', 'I like read.', 'I likes reading.'], 'like + -ing.'), Q('Hrať na gitare je:', ['play the guitar', 'play guitar the', 'make guitar'], 'Pri nástroji the.'), Q('Hrať futbal je:', ['play football', 'play the football', 'do football'], 'Šport bez člena.'), Q('Do you like dancing? – Áno:', ['Yes, I do.', 'Yes, I like.', 'Yes, I am.'], 'Krátka odpoveď.')],
+  vvn: { know: ['Aké anglické slová o záľubách poznáš?'], want: ['Akú záľubu chceš opísať?'], learned: ['Napíš tri vety: I like…, I don\'t like…, I love….'] } } },
+/* 6 */
+{
+ id: 'telling-time-en', title: 'What time is it?', aka: ['Telling the time', 'Hodiny po anglicky', 'Čas po anglicky', 'o\'clock', 'half past', 'quarter past'], subject: 'Cudzí jazyk', grade: 4, kind: 'pojmy', rec: 'scene',
+ why: 'Veľké hodiny, na ktorých sa ručičky naozaj otáčajú. Pri každej polohe sa rozsvieti anglický výraz: o\'clock, quarter past, half past, quarter to.',
+ alts: [['cards', 'Na výrazy.'], ['quiz', 'Na overenie.'], ['mind', 'Keď triedite časti dňa.']],
+ std: ['S3192', 'S3194'],
+ method: M(['Žiak povie celé hodiny, štvrť, pol a trištvrte po anglicky.', 'Žiak sa opýta: What time is it?', 'Žiak opíše svoj deň s časom: I get up at seven o\'clock.'],
+  [['5 min', 'Koľko je hodín? Po slovensky a potom po anglicky.'], ['10 min', 'Animované hodiny.'], ['20 min', 'Papierové hodiny vo dvojiciach.'], ['10 min', 'Kvíz.']],
+  ['What time do you get up?', 'What time is lunch?']),
+ guide: G('Otázka: What time is it? Odpoveď: It\'s … . Celá hodina: It\'s seven o\'clock (7:00). Štvrť: quarter past seven (7:15), doslova štvrť po siedmej. Pol: half past seven (7:30), pozor, po slovensky je to pol ôsmej, angličtina hovorí pol po siedmej. Trištvrte: quarter to eight (7:45), štvrť do ôsmej. Minúty: five past seven (7:05), ten to eight (7:50). Past = po, to = do. Dlhá ručička je minute hand, krátka hour hand. Časť dňa: in the morning, in the afternoon, in the evening, at night. Predložka pri čase je at: at eight o\'clock. Digitálne čítanie: seven fifteen (7:15), seven thirty (7:30). V Británii sa používa aj a.m. (dopoludnia) a p.m. (popoludní).',
+  [['5 min', 'Koľko je hodín teraz?', 'Žiaci povedia po slovensky.'], ['10 min', 'Animované hodiny, ťuknutím na výrazy.', 'Žiak opakuje výrazy.', 'What time is it now?'], ['20 min', 'Papierové hodiny: jeden nastaví, druhý povie.', 'Dvojica vymení desať časov.'], ['10 min', 'Kvíz.', 'Žiak odpovie bez chyby.']],
+  [['Half past seven je pol siedmej.', 'Half past seven je 7:30, po slovensky pol ôsmej.'], ['Quarter to eight je 8:15.', 'Quarter to eight je 7:45, štvrť do ôsmej.'], ['I get up in seven o\'clock.', 'Pri čase používame at: at seven o\'clock.']],
+  [['Prečo angličtina hovorí half past?', 'Počíta od celej hodiny, ktorá už bola: pol hodiny po siedmej.'], ['Čo znamená a.m. a p.m.?', 'a.m. pred poludním, p.m. po poludní.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('o\'clock', 'celá hodina. It\'s seven o\'clock. (7:00)', 'celá hodina', 'sun'),
+   pt('quarter past', 'štvrť po. It\'s quarter past seven. (7:15)', 'štvrť', 'star'),
+   pt('half past', 'pol po. It\'s half past seven. (7:30)', 'pol', 'star'),
+   pt('quarter to', 'štvrť do. It\'s quarter to eight. (7:45)', 'trištvrte', 'star'),
+   pt('clock', 'hodiny. The long hand is the minute hand, the short hand is the hour hand.', 'hodiny: dlhá a krátka ručička', 'sun')] },
+  mind: { center: 'Time', branches: [{ t: 'o\'clock', ic: 'sun', kids: [K('7:00 seven o\'clock')] }, { t: 'past', ic: 'star', kids: [K('7:15 quarter past seven'), K('7:30 half past seven'), K('7:05 five past seven', 2)] }, { t: 'to', ic: 'star', kids: [K('7:45 quarter to eight'), K('7:50 ten to eight', 2)] }, { t: 'Day', ic: 'cloud', kids: [K('in the morning'), K('in the afternoon'), K('at night', 2)] }] },
+  cards: [C('7:00', 'seven o\'clock'), C('7:30', 'half past seven'), C('7:15', 'quarter past seven'), C('7:45', 'quarter to eight'), C('What time is it?', 'Koľko je hodín?'), C('dlhá ručička', 'minute hand', 2)],
+  quiz: [Q('7:30 je…', ['half past seven', 'half past eight', 'half to seven'], 'Pol po siedmej.'), Q('8:45 je…', ['quarter to nine', 'quarter past eight', 'quarter to eight'], 'Štvrť do deviatej.'), Q('Predložka pri čase:', ['at seven o\'clock', 'in seven o\'clock', 'on seven o\'clock'], 'at.'), Q('Krátka ručička je…', ['hour hand', 'minute hand', 'second hand'], 'Hodinová.')],
+  vvn: { know: ['Ako sa pýtame na čas po anglicky?'], want: ['Ktorý čas je ťažký povedať?'], learned: ['Napíš svoj deň: I get up at…, I go to school at….'] } } },
+/* 7 */
+{
+ id: 'futbal-fair-play', title: 'Futbal a fair play', aka: ['Futbal', 'Fair play', 'Pravidlá futbalu', 'Rozhodca', 'Ofsajd', 'Loptové hry'], subject: 'Telesná a športová výchova', grade: 7, kind: 'pojmy', rec: 'scene',
+ why: 'Ihrisko zhora: hráči si prihrávajú, lopta letí do brány, rozhodca píska a na konci si súperi podajú ruky. Pravidlá aj fair play na jednom obrázku.',
+ alts: [['mind', 'Keď triedite pravidlá a herné činnosti.'], ['cards', 'Na pravidlá.'], ['quiz', 'Na overenie.']],
+ std: ['S2165'],
+ method: M(['Žiak opíše základné pravidlá futbalu.', 'Žiak vysvetlí a uplatní zásady fair play.', 'Žiak vie byť pomocným rozhodcom v zápase.'],
+  [['5 min', 'Čo je podľa vás férová hra?'], ['10 min', 'Ihrisko a pravidlá.'], ['25 min', 'Prihrávky v trojiciach a malý zápas s rozhodcom zo žiakov.'], ['5 min', 'Reflexia fair play.']],
+  ['Prečo si súperi podávajú ruky?', 'Ako sa správaš, keď prehráš?']),
+ guide: G('Futbal hrajú dve družstvá po 11 hráčov (10 v poli a brankár). Cieľom je dať gól, teda dopraviť loptu celým objemom za bránkovú čiaru medzi žrďami a pod brvnom. Hráči v poli nesmú hrať rukou, brankár môže v pokutovom území. Zápas trvá 2 × 45 minút. Rozhodca rozhoduje o priestupkoch: nedovolený zákrok (podrazenie, strčenie, držanie) znamená priamy voľný kop, v pokutovom území pokutový kop (penalta). Žltá karta je napomenutie, červená vylúčenie. Ofsajd: hráč je v postavení mimo hry, keď je pri prihrávke bližšie k bránke súpera ako lopta aj predposledný hráč súpera. Herné činnosti: prihrávka, spracovanie, vedenie lopty, streľba, obranné zákroky. Fair play znamená čestnú hru: rešpekt k súperovi, rozhodcovi aj spoluhráčom, prijatie prehry, pomoc zranenému hráčovi, priznanie vlastnej chyby. Lopta sa pri zranení vykopne do autu a súper ju potom vráti.',
+  [['5 min', 'Diskusia o férovosti.', 'Žiaci uvedú príklad.'], ['10 min', 'Ihrisko, ťuknutím na prvky.', 'Žiak vysvetlí tri pravidlá.', 'Kedy dostane hráč červenú kartu?'], ['25 min', 'Prihrávky, malý zápas s rozhodcom zo žiakov.', 'Rozhodca vedie zápas podľa pravidiel.'], ['5 min', 'Reflexia: kto hral fér.', 'Žiak ocení súpera.']],
+  [['Gól platí, keď sa lopta dotkne čiary.', 'Lopta musí prejsť za čiaru celým objemom.'], ['Brankár môže chytať rukou kdekoľvek.', 'Iba vo vlastnom pokutovom území.'], ['Fair play je len pre slabších.', 'Fair play platí pre všetkých a je súčasťou športu.']],
+  [['Prečo sa vykopne lopta do autu pri zranení?', 'Aby sa hra zastavila a hráč dostal pomoc, súper potom loptu vráti, to je fair play.'], ['Kto vymyslel moderný futbal?', 'Pravidlá spísali v Anglicku v roku 1863.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Brána', 'Gól platí, keď lopta prejde čiaru celým objemom.', 'Sem dávame gól.', 'castle'),
+   pt('Prihrávka', 'Lopta putuje medzi spoluhráčmi. Hráči v poli hrajú nohou, hlavou a telom, nie rukou.', 'Posielame loptu.', 'star'),
+   pt('Rozhodca', 'Píska priestupky, dáva žlté a červené karty.', 'Rozhoduje.', 'people'),
+   pt('Pokutové územie', 'Tu môže brankár chytať rukou, faul znamená penaltu.', 'Veľký obdĺžnik pri bráne.', 'map'),
+   pt('Fair play', 'Podanie rúk, rešpekt k súperovi a rozhodcovi.', 'Hráme fér.', 'people'),
+   pt('Stredový kruh', 'Tu sa začína zápas a hra po góle.', 'Stred ihriska.', 'sun', 2)] },
+  mind: { center: 'Futbal', branches: [{ t: 'Pravidlá', ic: 'book', kids: [K('11 hráčov'), K('2 × 45 min'), K('ofsajd', 2)] }, { t: 'Herné činnosti', ic: 'star', kids: [K('prihrávka'), K('vedenie lopty'), K('streľba', 2)] }, { t: 'Tresty', ic: 'cross', kids: [K('voľný kop'), K('penalta'), K('žltá a červená karta', 2)] }, { t: 'Fair play', ic: 'people', kids: [K('podanie rúk'), K('rešpekt k rozhodcovi'), K('pomoc zranenému', 2)] }] },
+  cards: [C('Koľko hráčov má družstvo?', '11 vrátane brankára'), C('Kedy platí gól?', 'keď lopta prejde čiaru celým objemom'), C('Čo znamená červená karta?', 'vylúčenie hráča'), C('Čo je fair play?', 'čestná hra s rešpektom k súperovi'), C('Čo je penalta?', 'pokutový kop za faul v pokutovom území', 2)],
+  quiz: [Q('Brankár môže chytať rukou…', ['vo vlastnom pokutovom území', 'na celom ihrisku', 'nikde'], 'Pokutové územie.'), Q('Zápas trvá…', ['2 × 45 minút', '2 × 20 minút', '90 sekúnd'], '90 minút.'), Q('Fair play je…', ['čestná hra', 'trik na rozhodcu', 'druh kopu'], 'Čestná hra.'), Q('Žltá karta znamená…', ['napomenutie', 'gól', 'koniec zápasu'], 'Napomenutie.')],
+  vvn: { know: ['Aké pravidlá futbalu poznáš?'], want: ['Ktoré pravidlo je pre teba nejasné?'], learned: ['Opíš situáciu fair play zo zápasu.'] } } },
+/* 8 */
+{
+ id: 'textil', title: 'Textil: od vlákna po tričko', aka: ['Textil', 'Textilné vlákna', 'Bavlna', 'Tkanie', 'Údržba textilu', 'Etiketa na oblečení'], subject: 'Človek a svet práce', grade: 5, kind: 'proces', rec: 'cycle',
+ why: 'Cesta trička: bavlna na poli, pradenie nite, tkáčsky stav, šijací stroj, tričko a etiketa so symbolmi prania. Animácia ukáže, ako z vlákna vznikne odev.',
+ alts: [['scene', 'Keď ukazujete textilnú dielňu v pohybe.'], ['cards', 'Na symboly a vlákna.'], ['quiz', 'Na overenie.']],
+ std: ['S1906'],
+ method: M(['Žiak rozdelí vlákna na prírodné a umelé.', 'Žiak opíše cestu od vlákna po hotový odev.', 'Žiak prečíta symboly údržby na etikete.'],
+  [['5 min', 'Prečítajte si etiketu na vlastnom svetri.'], ['15 min', 'Cesta trička.'], ['15 min', 'Skúmanie vzoriek látok: lupa, voda, ťah.'], ['10 min', 'Symboly prania, kvíz.']],
+  ['Prečo sa vlnený sveter nesmie prať v horúcej vode?', 'Z čoho je tvoja mikina?']),
+ guide: G('Textil sa vyrába z vlákien. Prírodné vlákna sú rastlinné (bavlna, ľan, konope) a živočíšne (vlna z oviec, prírodný hodváb od priadky morušovej). Umelé (chemické) vlákna sú syntetické z ropy (polyester, polyamid, akryl) a z celulózy (viskóza). Postup: vlákna sa vyčešú a spradú na niť (priadza), z nití sa na tkáčskom stave utká tkanina (osnova a útok sa krížia) alebo sa uplieta úplet (tričká, svetre). Látka sa farbí, potlačí, strihá podľa strihu a zošíva. Vlastnosti: bavlna saje pot a je príjemná, vlna dobre hreje, polyester rýchlo schne a je pevný, ale menej saje. Etiketa ukazuje zloženie a symboly údržby: vanička (pranie a teplota), trojuholník (bielenie), štvorec (sušenie), žehlička (bodky = teplota), kruh (chemické čistenie). Preškrtnutý symbol znamená zákaz. Udržateľnosť: menej kupovať, nosiť dlhšie, opravovať, darovať a triediť textil do kontajnera na textil.',
+  [['5 min', 'Čítanie vlastných etikiet.', 'Žiak zistí zloženie.'], ['15 min', 'Cesta trička, ťuknutím na kroky.', 'Žiak opíše postup.', 'Čo vzniká na tkáčskom stave?'], ['15 min', 'Vzorky látok: lupa, kvapka vody, ťah.', 'Skupina zapíše vlastnosti.'], ['10 min', 'Symboly prania, kvíz.', 'Žiak prečíta tri symboly.']],
+  [['Polyester je prírodné vlákno.', 'Polyester je syntetické vlákno z ropy.'], ['Všetko sa dá prať na 90 °C.', 'Teplotu určuje symbol vaničky na etikete.'], ['Tričko je tkanina.', 'Tričko je väčšinou úplet, pletené z jednej nite.']],
+  [['Prečo sveter pri horúcom praní zbehne?', 'Vlnené vlákna majú šupinky, pri teple a trení sa do seba zakliesnia a sveter sa zmenší.'], ['Koľko vody treba na jedno bavlnené tričko?', 'Na pestovanie bavlny až okolo 2 700 litrov, preto oplatí nosiť oblečenie dlhšie.']]),
+ forms: {
+  cycle: { hub: 'Cesta trička', steps: [
+   { t: 'Bavlna', d: 'Na poli dozrejú tobolky s bielymi vláknami.', e: 'Bavlna rastie.', ic: 'plant' },
+   { t: 'Pradenie', d: 'Vlákna sa vyčešú a spradú na niť.', e: 'Robí sa niť.', ic: 'bolt' },
+   { t: 'Tkanie a pletenie', d: 'Z nití vznikne tkanina alebo úplet.', e: 'Z nite látka.', ic: 'map' },
+   { t: 'Šitie', d: 'Látka sa podľa strihu nastrihá a zošije.', e: 'Šijeme.', ic: 'star' },
+   { t: 'Nosenie a údržba', d: 'Perieme podľa symbolov na etikete.', e: 'Nosíme a perieme.', ic: 'drop' },
+   { t: 'Druhý život', d: 'Oprava, darovanie, kontajner na textil.', e: 'Neskončí v koši.', ic: 'sun' }] },
+  scene: { svg: PLACE, points: [
+   pt('Bavlna', 'Rastlinné vlákno, saje pot, je príjemné.', 'Biele chumáče.', 'plant'),
+   pt('Klbko nite', 'Spradené vlákna tvoria niť.', 'Niť.', 'bolt'),
+   pt('Tkáčsky stav', 'Osnova a útok sa krížia, vzniká tkanina.', 'Tu sa tká.', 'map'),
+   pt('Šijací stroj', 'Zošíva nastrihané diely.', 'Šije.', 'star'),
+   pt('Etiketa', 'Zloženie a symboly údržby.', 'Ako prať.', 'book'),
+   pt('Tričko', 'Hotový odev z úpletu.', 'Hotové tričko.', 'people')] },
+  cards: [C('Uveď dve prírodné vlákna.', 'bavlna, vlna'), C('Z čoho je polyester?', 'z ropy, je syntetický'), C('Čo znamená vanička na etikete?', 'pranie a jeho teplota'), C('Čo znamenajú bodky na žehličke?', 'teplotu žehlenia'), C('Čím sa líši tkanina od úpletu?', 'tkanina má krížené nite, úplet je pletený', 2)],
+  quiz: [Q('Vlna pochádza z…', ['oviec', 'ropy', 'bavlny'], 'Živočíšne vlákno.'), Q('Symbol vaničky znamená…', ['pranie', 'žehlenie', 'sušenie'], 'Pranie.'), Q('Polyester je vlákno…', ['syntetické', 'rastlinné', 'živočíšne'], 'Z ropy.'), Q('Starý textil patrí…', ['do kontajnera na textil', 'do papiera', 'do skla'], 'Triedime textil.')],
+  vvn: { know: ['Z čoho je tvoje oblečenie?'], want: ['Čo by si chcel vedieť ušiť?'], learned: ['Nakresli tri symboly údržby a vysvetli ich.'] } } },
+/* 9 */
+{
+ id: 'komiks', title: 'Komiks: príbeh v obrázkoch', aka: ['Komiks', 'Bublina', 'Políčko komiksu', 'Zvukomalebné slová', 'Storyboard', 'Kreslený príbeh'], subject: 'Výtvarná výchova', grade: 7, kind: 'pojmy', rec: 'scene',
+ why: 'Strana komiksu sa skladá pred očami: políčka sa objavujú po jednom, bublina sa nafúkne, hviezda „BUM“ zabliká a pohybové čiary ukážu rýchlosť.',
+ alts: [['mind', 'Keď triedite prvky komiksu.'], ['cards', 'Na pojmy.'], ['quiz', 'Na overenie.']],
+ std: ['S2440', 'S2437'],
+ method: M(['Žiak pomenuje prvky komiksu: políčko, bublina, zvukové slovo, pohybové čiary.', 'Žiak rozlíši celok, polcelok a detail.', 'Žiak nakreslí krátky komiks so 4 až 6 políčkami.'],
+  [['5 min', 'Ktorý komiks poznáte? Čím je iný ako kniha?'], ['10 min', 'Strana komiksu v animácii.'], ['25 min', 'Vlastný komiks: námet, náčrt, kresba.'], ['5 min', 'Galéria.']],
+  ['Ako ukážeš, že postava myslí a nehovorí?', 'Čo vynecháš medzi dvoma políčkami?']),
+ guide: G('Komiks rozpráva príbeh sledom obrázkov (políčok) a textu. Políčka čítame zľava doprava a zhora nadol. Medzera medzi políčkami (žľab) je miesto, kde si čitateľ domyslí, čo sa stalo. Bublina obsahuje reč postavy, s chvostíkom k hovoriacemu, myšlienková bublina má obláčikový tvar s krúžkami. Text rozprávača je v obdĺžniku (kapsa). Zvukomalebné slová (onomatopoje) ako BUM, CRASH, ŠĽAP sa kreslia veľkými výraznými písmenami. Pohybové čiary ukážu rýchlosť a smer pohybu. Záber (celok, polcelok, detail) a uhol pohľadu (zhora, zdola) menia napätie podobne ako vo filme. Pred kreslením sa robí storyboard, náčrt príbehu po políčkach. Komiks má dlhú históriu, napríklad Asterix, Tintin, Spider-Man, japonská manga; na Slovensku kreslili komiksy pre časopisy ako Kamarát, Ohník či Zips.',
+  [['5 min', 'Rozhovor o komiksoch.', 'Žiaci uvedú príklad.'], ['10 min', 'Animácia strany, ťuknutím na prvky.', 'Žiak pomenuje štyri prvky.', 'Ako sa líši bublina reči a myšlienky?'], ['25 min', 'Storyboard a kresba komiksu.', 'Žiak nakreslí 4 až 6 políčok.'], ['5 min', 'Galéria a spätná väzba.', 'Žiak nájde v cudzom komikse detail.']],
+  [['Komiks sa číta v akomkoľvek poradí.', 'Zľava doprava a zhora nadol.'], ['Do bubliny sa píše všetko.', 'Bublina je na reč, rozprávač má obdĺžnik.'], ['Všetky políčka majú rovnaký záber.', 'Striedanie celku a detailu robí príbeh živší.']],
+  [['Čo je manga?', 'Japonský komiks, číta sa sprava doľava.'], ['Prečo je dôležitý priestor medzi políčkami?', 'Čitateľ si v ňom sám domyslí pohyb a čas, zapája fantáziu.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Políčko', 'Jeden obrázok príbehu, čítame zľava doprava a zhora nadol.', 'Okienko.', 'map'),
+   pt('Bublina', 'Reč postavy, chvostík ukazuje na hovoriaceho.', 'Tu niekto hovorí.', 'cloud'),
+   pt('Myšlienka', 'Obláčiková bublina s krúžkami.', 'Tu niekto myslí.', 'cloud'),
+   pt('Zvukové slovo', 'BUM, CRASH: veľké výrazné písmená.', 'Hlasný zvuk.', 'bolt'),
+   pt('Pohybové čiary', 'Ukážu rýchlosť a smer pohybu.', 'Rýchly pohyb.', 'star'),
+   pt('Detail', 'Priblížený záber, zvyšuje napätie.', 'Zblízka.', 'sun', 2)] },
+  mind: { center: 'Komiks', branches: [{ t: 'Stavba', ic: 'map', kids: [K('políčko'), K('žľab medzi políčkami'), K('strana', 2)] }, { t: 'Text', ic: 'cloud', kids: [K('bublina'), K('myšlienka'), K('rozprávač', 2)] }, { t: 'Výraz', ic: 'bolt', kids: [K('zvukové slová'), K('pohybové čiary')] }, { t: 'Záber', ic: 'sun', kids: [K('celok'), K('detail'), K('uhol pohľadu', 2)] }] },
+  cards: [C('Ako čítame komiks?', 'zľava doprava a zhora nadol'), C('Čo je v bubline?', 'reč postavy'), C('Ako vyzerá myšlienková bublina?', 'obláčik s krúžkami'), C('Čo je onomatopoja?', 'zvukomalebné slovo, napríklad BUM'), C('Čo je storyboard?', 'náčrt príbehu po políčkach', 2)],
+  quiz: [Q('Reč postavy je v…', ['bubline', 'žľabe', 'rámiku strany'], 'Bublina.'), Q('Rýchlosť ukážu…', ['pohybové čiary', 'farba pozadia', 'číslo strany'], 'Pohybové čiary.'), Q('Detail je záber…', ['zblízka', 'z veľkej diaľky', 'bez obrázka'], 'Priblížený.'), Q('Manga je komiks z…', ['Japonska', 'Slovenska', 'Brazílie'], 'Japonský.')],
+  vvn: { know: ['Ktorý komiks poznáš?'], want: ['O čom by si nakreslil komiks?'], learned: ['Nakresli štyri políčka s bublinou a zvukovým slovom.'] } } },
+/* 10 */
+{
+ id: 'algoritmus-robot', title: 'Algoritmus: robot ide do cieľa', aka: ['Algoritmus', 'Príkazy', 'Robot', 'Štvorcová sieť', 'Programovanie bez počítača', 'Postup krok za krokom'], subject: 'Informatika', grade: 3, kind: 'proces', rec: 'scene',
+ why: 'Robot na štvorcovej sieti plní príkazy zo zoznamu: šípka sa rozsvieti a robot spraví krok. Obíde prekážky a dôjde k hviezde.',
+ alts: [['timeline', 'Keď zapisujete postup.'], ['cards', 'Na pojmy.'], ['quiz', 'Na overenie.']],
+ std: ['S1373', 'S1380'],
+ method: M(['Žiak zapíše cestu robota šípkami.', 'Žiak vykoná postup podľa záznamu.', 'Žiak nájde a opraví chybu v postupe.'],
+  [['5 min', 'Hra: navigujte spolužiaka so zaviazanými očami.'], ['10 min', 'Robot v animácii.'], ['20 min', 'Štvorcová sieť na podlahe alebo na papieri.'], ['10 min', 'Hľadanie chyby, kvíz.']],
+  ['Čo sa stane, keď vynecháme jeden príkaz?', 'Dá sa dôjsť do cieľa viacerými cestami?']),
+ guide: G('Algoritmus je presný postup krokov, ktorý vedie k cieľu. Robot (alebo počítač) robí presne to, čo mu povieme, nič nedomýšľa. Na štvorcovej sieti používame príkazy šípkami: ↑ krok hore, → krok doprava, ↓ krok dole, ← krok doľava. Postup zapíšeme ako rad šípok, napríklad → → ↑ ↑ →. Opakovanie skracuje zápis: 3 × → znamená tri kroky doprava. Prekážky treba obísť. Keď robot nedôjde do cieľa, hľadáme chybu (ladenie): ktorý príkaz je navyše, chýba alebo je otočený. Do cieľa často vedie viac ciest, rátame, ktorá je najkratšia. Algoritmy používame denne: recept, cesta do školy, návod na skladanie. Programovanie je zapisovanie algoritmov pre počítač, napríklad v prostredí Scratch, Emil alebo s robotickými včielkami Bee-Bot.',
+  [['5 min', 'Navigovanie spolužiaka slovami.', 'Žiaci zažijú presnosť príkazov.'], ['10 min', 'Robot v animácii, ťuknutím na časti.', 'Žiak prečíta postup.', 'Koľko krokov doprava urobí robot?'], ['20 min', 'Štvorcová sieť: jeden zapíše, druhý vykoná.', 'Dvojica dôjde do cieľa.'], ['10 min', 'Chybný postup na tabuli, kvíz.', 'Žiak nájde chybu.']],
+  [['Robot si domyslí, kam chceme ísť.', 'Robot robí len to, čo je zapísané.'], ['Na poradí príkazov nezáleží.', 'Zmena poradia zmení cestu.'], ['Do cieľa vedie len jedna cesta.', 'Ciest je často viac, hľadáme najkratšiu.']],
+  [['Odkiaľ je slovo algoritmus?', 'Z mena perzského matematika al-Chorezmího, ktorý žil asi pred 1 200 rokmi.'], ['Čo je ladenie programu?', 'Hľadanie a opravovanie chýb, angličtina hovorí debugging.']]),
+ forms: {
+  scene: { svg: PLACE, points: [
+   pt('Robot', 'Robí presne to, čo je v príkazoch, krok za krokom po sieti.', 'Robot ide.', 'cell'),
+   pt('Cieľ', 'Hviezda, kam má robot dôjsť.', 'Tu je cieľ.', 'star'),
+   pt('Príkazy', 'Rad šípok, robot ich plní po jednom.', 'Šípky.', 'map'),
+   pt('Prekážka', 'Robot ju musí obísť.', 'Sem nesmie.', 'cross'),
+   pt('Štvorcová sieť', 'Každý krok je jedno políčko.', 'Políčka.', 'map', 2)] },
+  timeline: { note: 'Postup robota', events: [{ y: '1', t: '→ → : dva kroky doprava.', e: 'Doprava', ic: 'map' }, { y: '2', t: '↑ ↑ : dva kroky hore, popri prekážke.', e: 'Hore', ic: 'map' }, { y: '3', t: '→ → : dva kroky doprava.', e: 'Doprava', ic: 'map' }, { y: '4', t: '↑ : krok hore, robot je pri hviezde.', e: 'Cieľ', ic: 'star' }] },
+  cards: [C('Čo je algoritmus?', 'presný postup krokov k cieľu'), C('Čo znamená šípka →?', 'jeden krok doprava'), C('Čo urobí robot, keď príkaz chýba?', 'nedôjde do cieľa'), C('Ako zapíšeš tri kroky hore?', '↑ ↑ ↑ alebo 3 × ↑'), C('Čo je ladenie?', 'hľadanie a opravovanie chyby v postupe', 2)],
+  quiz: [Q('Robot robí…', ['presne to, čo je v príkazoch', 'čo chce', 'čo si domyslí'], 'Len príkazy.'), Q('Zápis → → ↑ znamená…', ['dva kroky doprava a jeden hore', 'jeden krok doprava', 'tri kroky hore'], 'Čítame po poradí.'), Q('Prekážku robot…', ['musí obísť', 'preskočí', 'zničí'], 'Obísť.'), Q('Algoritmus je aj…', ['recept na koláč', 'farba', 'pieseň bez slov'], 'Postup krokov.')],
+  vvn: { know: ['Kde v živote používaš postup krok za krokom?'], want: ['Čo by si chcel naprogramovať?'], learned: ['Zapíš šípkami cestu z lavice k dverám.'] } } },
+];
