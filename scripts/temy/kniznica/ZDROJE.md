@@ -23,3 +23,4 @@ Servier (CC BY 3.0): servier-slimak.svg (snail), servier-oblicka.svg (kidney-1),
   Od 13. 12. aj medailóny máp (`mapy.mjs`, funkcia znak), scény dávky 12 (`sceny-davka12.mjs`) a prekreslené MŠ scény (`sceny-jedinecne.mjs`).
   Od 14. 12. aj scény dávky 13 (`sceny-davka13.mjs`: povolania, plávanie, papiereň, internet…) a doplnkové animácie (`animacie-dopln.mjs`).
   Od 14. 12. aj scény dávky 14 (`sceny-davka14.mjs`: spev, tanec, voľby, práva dieťaťa, futbal, textil, komiks, robot…).
+  Od 14. 12. popoludní: telesná výchova kreslená vlastnými športovými piktogramami (`piktogramy.mjs`, `sceny-sport.mjs`), scény dávky 15 v `sceny-davka15.mjs`.

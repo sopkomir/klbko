@@ -18,7 +18,6 @@ export default {
   delitelnost: { Zvyšok: [93, 23.4] },
   synonyma: { 'rýchlo – pomaly': [75.7, 83] },
   'dynamika-tempo': { Metronóm: [76, 50], Crescendo: [28.7, 37.5] },
-  olympizmus: { 'Olivový veniec': [87.3, 28] },
   'ms-pocitame': { 'Jedno slnko': [10.7, 15], 'Dva oblaky': [36.5, 14], 'Tri vtáky': [79.8, 9] },
   'ms-tvary': { Kruh: [74.7, 33], 'Kocka a valec': [88, 78] },
   'ms-ovocie-zelenina': { Jablko: [14.7, 51.6], Kapusta: [88.8, 68.8] },
