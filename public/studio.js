@@ -1221,6 +1221,9 @@ const G_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.9
 const G_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.500-4.600-9.500-9.300C1.100 8.300 3.200 4.500 6.900 4.500c2.200 0 3.700 1.300 5.100 3 1.400-1.700 2.900-3 5.100-3 3.700 0 5.800 3.800 4.400 7.200C19.500 16.400 12 21 12 21z"/></svg>';
 const G_FIRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4 0-7-2.800-7-6.600 0-3.600 2.600-5.600 3.600-8.400.3 1.900 1.300 3 2.400 3.600-.4-3.400 1.300-6.700 4-8.600-.2 2.800 1 4.600 2.500 6.400 1.300 1.600 2.500 3.300 2.500 6 0 4.300-3.400 7.600-8 7.600z"/></svg>';
 const G_ICON={
+ detektiv:'<svg viewBox="0 0 80 64"><rect x="12" y="10" width="40" height="46" rx="4" fill="#fff"/><path d="M18 22h28M18 30h20M18 38h24" stroke="#c9b8e6" stroke-width="4"/><circle cx="50" cy="38" r="13" fill="none" stroke="#ffe082" stroke-width="6"/><path d="M59 47l11 11" stroke="#ffe082" stroke-width="7" stroke-linecap="round"/></svg>',
+ misia:'<svg viewBox="0 0 80 64"><circle cx="16" cy="48" r="9" fill="#ffe082"/><circle cx="64" cy="14" r="6" fill="#fff"/><circle cx="66" cy="46" r="4" fill="#fff"/><path d="M40 6c12 10 13 26 10 38H30C27 32 28 16 40 6z" fill="#fff"/><circle cx="40" cy="26" r="5" fill="#4fc3f7"/><path d="M30 36l-8 12 9-3zM50 36l8 12-9-3z" fill="#ffe082"/><path d="M34 44q6 16 12 0z" fill="#ffb300"/></svg>',
+ kuchyna:'<svg viewBox="0 0 80 64"><path d="M14 30h52v8a20 20 0 0 1 -20 20H34a20 20 0 0 1 -20 -20z" fill="#fff"/><rect x="10" y="26" width="60" height="7" rx="3" fill="#ffe082"/><path d="M30 20q-4 -8 0 -14M40 20q-4 -8 0 -14M50 20q-4 -8 0 -14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
  kviz:'<svg viewBox="0 0 80 64"><rect x="8" y="6" width="54" height="40" rx="12" fill="#fff"/><path d="M22 46l-4 12 14-12z" fill="#fff"/><path d="M28 20a7 7 0 1 1 9 7c-2 1-2 2-2 5" fill="none" stroke="#e5376b" stroke-width="5" stroke-linecap="round"/><circle cx="35" cy="38" r="3" fill="#e5376b"/><circle cx="66" cy="14" r="6" fill="#ffd54f"/></svg>',
  pexeso:'<svg viewBox="0 0 80 64"><rect x="10" y="10" width="30" height="42" rx="6" fill="#fff" transform="rotate(-10 25 31)"/><rect x="38" y="8" width="30" height="42" rx="6" fill="#ffe082" transform="rotate(8 53 29)"/><circle cx="25" cy="31" r="7" fill="#12998a"/><circle cx="53" cy="29" r="7" fill="#12998a"/></svg>',
  sort:'<svg viewBox="0 0 80 64"><path d="M6 32h20l-3 24H9z" fill="#fff"/><path d="M30 32h20l-3 24H33z" fill="#ffe082"/><path d="M54 32h20l-3 24H57z" fill="#fff"/><rect x="12" y="8" width="14" height="14" rx="4" fill="#ffd54f" transform="rotate(-12 19 15)"/><circle cx="42" cy="16" r="7" fill="#fff"/><path d="M58 22l7 -12 7 12z" fill="#ffe082"/></svg>',
@@ -1277,17 +1280,21 @@ function openGame(){
  if(cards.length>=2&&!pics.length)games.push({k:'pexeso',name:'Pexeso',desc:'Nájdi dvojice: otázku a jej odpoveď.',c:3});
  if(ms){const gr=(T.forms.pics?.groups||[]).map(g=>({name:g.t,items:(g.items||[]).filter(x=>x.svg).slice(0,4)})).filter(g=>g.items.length>=2).slice(0,3);task=gr.length>=2?{kind:'sort',pic:true,bins:gr}:null;if(task)games.push({k:'sort',name:'Obrázková triedička',desc:'Daj obrázky do správnych skupín.',c:2})}
  else if(task)games.push({k:task.kind,name:NAME[task.kind],desc:DESC[task.kind],c:task.kind==='sort'?2:task.kind==='order'?4:5});
+ games.push({k:'detektiv',name:'Detektívna kancelária',desc:ms?'Počúvaj stopy a nájdi skrytý obrázok.':'Stopy očistia podozrivých. Kto ostane, je hľadaný pojem.',c:6,needs:'case'});
+ if(quiz.length>=3)games.push({k:'misia',name:'Vesmírna misia',desc:ms?'Doveď raketku na správnu planétu.':'Trieda radí, pilot vedie raketu na správnu planétu.',c:2});
+ games.push({k:'kuchyna',name:'Školská kuchyňa',desc:ms?'Daj na tanier, čo doň patrí, a pomôž kamarátovi.':'Dvaja kuchári plnia objednávky a podávajú si cez okienko.',c:4,needs:'kitchen'});
+ for(let gi=games.length-1;gi>=0;gi--){const g=games[gi];if((g.needs==='case'&&!caseData())||(g.needs==='kitchen'&&!kitchenData()))games.splice(gi,1)}
  if(!games.length){setStatus('Pre túto tému zatiaľ nemáme hru.',true);return}
  const root=$('#ovRoot'),close=()=>{root.replaceChildren();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
  const klb=el('span',{class:'g-mascot',html:KLB_SVG()}),cheer=m=>{klb.classList.remove('yes','no');void klb.offsetWidth;klb.classList.add(m);setTimeout(()=>klb.classList.remove(m),900)};
- const back=el('button',{class:'btn',type:'button',hidden:true,onclick:()=>hub()},'← Všetky hry');
+ const back=el('button',{class:'btn g-back',type:'button',hidden:true,'aria-label':'Všetky hry',onclick:()=>hub()},'←',el('span',{class:'g-back-t'},' Všetky hry'));
  const sndB=el('button',{class:'btn g-snd',type:'button','aria-pressed':String(SND.on),title:'Zvuky v hre',onclick(){SND.on=!SND.on;try{localStorage.setItem('klbko-zvuk',SND.on?'1':'0')}catch(e){}sndB.setAttribute('aria-pressed',String(SND.on));sndB.classList.toggle('off',!SND.on)}},ic('sound',''));sndB.classList.toggle('off',!SND.on);
  const body=el('div',{class:'g-body'});
  const ov=el('div',{class:'ov game kid',role:'dialog','aria-modal':'true','aria-label':'Herňa: '+T.title},
   el('div',{class:'g-top noprint'},klb,el('div',{class:'g-ttl'},el('small',{},'Herňa'),el('b',{},T.title)),el('span',{class:'spacer'}),back,sndB,el('button',{class:'btn',type:'button',onclick:close},'Zavrieť')),body);
  root.replaceChildren(ov);
  const stage=(n,inGame=true)=>{back.style.display=inGame?'':'none';body.replaceChildren(n);body.scrollTop=0;ov.scrollTop=0};
- const run=k=>{gSnd('tap');if(k==='kviz')playQuiz();else if(k==='pexeso')(pics.length>=3?playPicPexeso:playPexeso)();else playBoard(task)};
+ const run=k=>{gSnd('tap');if(k==='detektiv')playDetective();else if(k==='misia')playMission();else if(k==='kuchyna')playKitchen();else if(k==='kviz')playQuiz();else if(k==='pexeso')(pics.length>=3?playPicPexeso:playPexeso)();else playBoard(task)};
 
  function hub(){
   const total=games.reduce((a,g)=>a+G_HV.of(tid,g.k),0);
@@ -1379,6 +1386,90 @@ function openGame(){
   stage(el('div',{class:'g-wrap'},el('p',{class:'g-intro'},intro),prog,task.kind==='order'?'':pool,board,el('div',{class:'g-foot'},checkB,msg)))}
 
  function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const box=el('div',{class:'g-conf','aria-hidden':'true'});for(let i=0;i<60;i++){const s=el('i',{style:`left:${Math.random()*100}%;background:${W(i)};animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)`});box.append(s)}ov.append(box);setTimeout(()=>box.remove(),2600)}
+ /* --- Detektívna kancelária: každá stopa očistí jedného podozrivého, kto ostane, je hľadaný pojem --- */
+
+ function caseData(){let own=null;try{own=JSON.parse(localStorage.getItem(('klbko-pripad-'+tid))||'null')}catch(e){}
+  if(own&&own.length>=4)return{items:shuffle(own).slice(0,7),kind:'own'};
+  if(ms&&pics.length>=4)return{items:shuffle(pics).slice(0,5).map(p=>({t:p.t,svg:p.svg})),kind:'pic'};
+  const pts=(T.forms.scene?.points||[]).filter(p=>vis(p,lv)&&p.t&&p.d&&p.t.length<=34);
+  if(pts.length>=4)return{items:shuffle(pts).slice(0,6).map(p=>({t:p.t,d:p.d})),kind:'pt'};
+  const cs=cards.filter(c=>c.a.length<=40);
+  if(cs.length>=4)return{items:shuffle(cs).slice(0,6).map(c=>({t:c.a,d:c.q})),kind:'card'};
+  return null}
+ function clueText(c,kind){return kind==='pic'?'Nie je to '+c.t+'.':kind==='card'?'Nie je to odpoveď na otázku: „'+c.d+'“':'Nie je to ten, o kom platí: „'+c.d+'“'}
+ function playDetective(intro=true){const D=caseData();if(!D)return hub();
+  const sus=D.items,culprit=sus[Math.floor(Math.random()*sus.length)],clues=shuffle(sus.filter(s=>s!==culprit));let ci=0,miss=0;const groups=Math.min(4,clues.length);
+  if(intro){const ed=!ms?el('button',{class:'btn big',type:'button',onclick:()=>caseEditor()},D.kind==='own'?'Upraviť vlastný prípad':'Napísať vlastný prípad'):'';
+   stage(el('div',{class:'dt-intro'},el('div',{class:'dt-folder'},el('span',{class:'dt-stamp'},'PRÍSNE TAJNÉ'),el('h2',{},'Prípad: '+T.title),
+    el('p',{},ms?'Jeden obrázok sa skrýva. Počúvaj stopy a prečiarkni obrázky, ktoré to nie sú. Ten posledný je náš hľadaný!':'Z témy zmizol jeden pojem. Podozrivých je '+sus.length+'. Každá stopa jedného z nich očistí, prečiarknite ho. Koho žiadna stopa neočistí, je hľadaný.'),
+    !ms?el('p',{class:'dt-tip'},'Na tabuli: rozdeľte triedu do '+groups+' skupín. Každá skupina číta svoju stopu nahlas a rozhodne, koho prečiarkne.'):'',
+    D.kind==='own'?el('p',{class:'dt-tip'},'Hráte vlastný prípad učiteľa.'):'',
+    el('div',{class:'g-res-btns'},el('button',{class:'btn main big',type:'button',onclick:()=>playDetective(false)},'Začať vyšetrovanie'),ed))));if(ms)say('Jeden obrázok sa skrýva. Počúvaj stopy.',true);return}
+  const board=el('div',{class:'dt-sus'}),file=el('ol',{class:'dt-file'}),clueBox=el('div',{class:'dt-clue',role:'status','aria-live':'polite'});
+  const cardsEl=sus.map((s,i)=>{const b=el('button',{class:'dt-card',type:'button',style:'--c:'+W(i)},s.svg?el('span',{class:'dt-pic',html:uniqIds(s.svg)}):el('span',{class:'dt-av'},s.t.trim()[0].toUpperCase()),el('b',{},s.t),el('span',{class:'dt-x','aria-hidden':'true'}));b._s=s;b.addEventListener('click',()=>pick(b));return b});
+  board.append(...cardsEl);
+  function show(){const c=clues[ci];clueBox.replaceChildren(el('span',{class:'dt-k'},'Stopa '+(ci+1)+' z '+clues.length+(groups>1&&!ms?' · číta skupina '+(ci%groups+1):'')),el('p',{},clueText(c,D.kind)),ms?el('button',{class:'btn q-say',type:'button',onclick:()=>say(clueText(c,D.kind),true)},ic('sound',''),'Prečítaj'):'');if(ms)say(clueText(c,D.kind),true)}
+  function pick(b){if(b.classList.contains('out')||ci>=clues.length)return;const c=clues[ci];
+   if(b._s===c){b.classList.add('out');b.disabled=true;gSnd('ok');cheer('yes');file.append(el('li',{},el('b',{},c.t),' – '+(D.kind==='pic'?'očistený':clueText(c,D.kind).replace(/^Nie je to /,'nie je to '))));ci++;
+    if(ci>=clues.length){const left=cardsEl.find(x=>x._s===culprit);left.classList.add('found');clueBox.replaceChildren(el('span',{class:'dt-k'},'Prípad vyriešený!'),el('p',{},'Hľadaný je: ',el('b',{},culprit.t)),culprit.d&&D.kind!=='card'?el('p',{class:'dt-conf'},'Priznanie: „'+culprit.d+'“'):culprit.d?el('p',{class:'dt-conf'},'Odpovedá na otázku: „'+culprit.d+'“'):'');gSnd('win');if(ms)say('Hľadaný je '+culprit.t,true);
+     setTimeout(()=>finish('detektiv',miss===0?3:miss<=2?2:1,'Hľadaný pojem: '+culprit.t+(miss?' · omyly: '+miss:' · bez jediného omylu')),2600);return}
+    show()}else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');gSnd('bad');cheer('no');if(ms)say('To nie je ono, skús iný obrázok.',true)}}
+  stage(el('div',{class:'dt-wrap'},el('div',{class:'dt-left'},el('h3',{},'Podozriví'),board),el('div',{class:'dt-right'},clueBox,el('h3',{},'Spoločný spis'),file)));show()}
+ function caseEditor(){const cur=(()=>{try{return JSON.parse(localStorage.getItem(('klbko-pripad-'+tid))||'null')}catch(e){return null}})();
+  const D=cur?{items:cur}:caseData();const ta=el('textarea',{class:'dt-ta',rows:9,spellcheck:'true'});ta.value=(D?.items||[]).map(s=>s.t+' | '+(s.d||'')).join('\n');
+  const msg=el('p',{class:'g-msg'});
+  stage(el('div',{class:'dt-intro'},el('div',{class:'dt-folder'},el('h2',{},'Vlastný prípad'),el('p',{},'Na každý riadok napíšte podozrivého a stopu, ktorá ho opisuje, oddelené zvislou čiarou. Napríklad: Pľúca | Zásobáreň vzduchu pri speve. Aspoň 4 riadky. Prípad sa uloží len v tomto prehliadači.'),ta,msg,
+   el('div',{class:'g-res-btns'},el('button',{class:'btn main big',type:'button',onclick(){const items=ta.value.split('\n').map(l=>l.split('|')).filter(p=>p[0]?.trim()&&p[1]?.trim()).map(p=>({t:p[0].trim().slice(0,40),d:p.slice(1).join('|').trim().slice(0,200)}));
+     if(items.length<4){msg.textContent='Treba aspoň 4 riadky s podozrivým aj stopou.';return}try{localStorage.setItem(('klbko-pripad-'+tid),JSON.stringify(items))}catch(e){}playDetective(true)}},'Uložiť a hrať'),
+    el('button',{class:'btn big',type:'button',onclick(){try{localStorage.removeItem(('klbko-pripad-'+tid))}catch(e){}playDetective(true)}},'Späť na prípad z témy')))))}
+
+ /* --- Vesmírna misia: trieda radí, pilot pri tabuli vedie raketu na planétu so správnou odpoveďou --- */
+ const ROCKET='<svg viewBox="0 0 60 100" aria-hidden="true"><path d="M30 4C46 20 48 48 44 70H16C12 48 14 20 30 4z" fill="#eceff1"/><path d="M30 4C38 12 42 22 44 34H16C18 22 22 12 30 4z" fill="#e5376b"/><circle cx="30" cy="46" r="8" fill="#4fc3f7" stroke="#455a64" stroke-width="3"/><path d="M16 56L4 78l13 -4zM44 56l12 22l-13 -4z" fill="#e5376b"/><path class="flame" d="M20 70q10 30 20 0z" fill="#ffb300"/></svg>';
+ function playMission(){const qs=shuffle(quiz).slice(0,ms?4:6);let i=0,shields=3,ok=0,busy=false;
+  const hud=el('div',{class:'ms-hud'}),q=el('div',{class:'ms-q'}),planets=el('div',{class:'ms-planets'}),rocket=el('div',{class:'ms-rocket',html:ROCKET}),info=el('div',{class:'ms-info',role:'status','aria-live':'polite'});
+  const sky=el('div',{class:'ms-sky'},hud,q,planets,rocket,info);
+  const paintHud=()=>hud.replaceChildren(el('span',{class:'ms-sec'},'Sektor '+Math.min(i+1,qs.length)+' z '+qs.length),el('span',{class:'ms-track'},qs.map((_,k)=>el('i',{class:k<i?'done':k===i?'now':''}))),el('span',{class:'ms-shield','aria-label':'Štíty: '+shields},[0,1,2].map(k=>el('i',{class:k<shields?'on':''}))));
+  function show(){busy=false;paintHud();info.replaceChildren();rocket.style.transform='';rocket.classList.remove('hit','boost');const Q=qs[i];
+   q.replaceChildren(el('small',{},ms?'Riadiaca veža sa pýta':'Riadiaca veža hlási'),el('b',{},Q.q),ms?el('button',{class:'btn q-say',type:'button',onclick:()=>say(Q.q+' '+Q.o.join(', '),true)},ic('sound',''),'Prečítaj'):'');
+   planets.replaceChildren(...Q.o.map((t,j)=>{const p=el('button',{class:'ms-planet',type:'button',style:'--c:'+W([1,3,4,0][j%4])},el('span',{class:'ms-ball'}),el('span',{class:'ms-lbl'},t));p.addEventListener('click',()=>land(p,j));return p}));if(ms)say(Q.q,true)}
+  function land(p,j){if(busy)return;busy=true;const Q=qs[i],right=j===Q.k;const r=rocket.getBoundingClientRect(),b=p.querySelector('.ms-ball').getBoundingClientRect();
+   rocket.style.transform=`translate(${b.left+b.width/2-(r.left+r.width/2)}px,${b.top+b.height/2-(r.top+r.height/2)+40}px) scale(.8)`;gSnd('flip');
+   setTimeout(()=>{[...planets.children].forEach((x,k)=>{x.disabled=true;if(k===Q.k)x.classList.add('right')});
+    if(right){ok++;p.classList.add('pop');rocket.classList.add('boost');gSnd('ok');cheer('yes')}else{shields--;p.classList.add('wrong');rocket.classList.add('hit');gSnd('bad');cheer('no')}
+    paintHud();const last=i+1>=qs.length||shields<=0;const nb=el('button',{class:'btn main big',type:'button',onclick:next},last?'Pristáť na základni →':'Ďalší sektor →');
+    info.replaceChildren(el('p',{class:'q-why '+(right?'ok':'no')},el('b',{},right?'Pristátie úspešné!':(shields>0?'Zásah asteroidom, štít drží.':'Štíty sú preč, vraciame sa.')),' ',Q.w||('Správne je: '+Q.o[Q.k])),nb);nb.focus({preventScroll:true});if(ms)say(right?'Výborne':'Správne je '+Q.o[Q.k],true)},750)}
+  function next(){i++;if(i>=qs.length||shields<=0){finish('misia',ok===qs.length?3:ok>=qs.length*.6?2:ok>0?1:0,'Úspešné pristátia: '+ok+' z '+qs.length+' · štíty: '+Math.max(0,shields));return}show()}
+  stage(el('div',{class:'ms-wrap'},el('p',{class:'g-intro'},ms?'Pomôž raketke! Ťukni na planétu so správnou odpoveďou.':'Celá trieda radí, jeden pilot pri tabuli ťuká na planétu so správnou odpoveďou. Tri štíty vydržia tri zásahy.'),sky));show()}
+
+ /* --- Školská kuchyňa: dvaja kuchári plnia objednávky a cez okienko si podávajú, čo susedovi chýba --- */
+ function kitchenData(){
+  if(ms){const g=(T.forms.pics?.groups||[]).map(g=>({name:g.t,items:(g.items||[]).filter(x=>x.svg).slice(0,3)})).filter(g=>g.items.length>=2).slice(0,4);return g.length>=2?g:null}
+  const V=l=>(l||[]).filter(x=>vis(x,lv)),uniq=bins=>{const seen=new Set;return bins.map(b=>({name:b.name,items:b.items.filter(t=>t&&!seen.has(t)&&seen.add(t)).slice(0,3)})).filter(b=>b.items.length>=2).slice(0,4)};
+  const f=T.forms;let bins=null;
+  if(f.mind)bins=uniq(V(f.mind.branches).map(b=>({name:gtx(b,lv),items:V(b.kids).map(x=>gtx(x,lv))})));
+  if((!bins||bins.length<2)&&f.tree?.root)bins=uniq(V(f.tree.root.kids).map(b=>({name:gtx(b,lv),items:V(b.kids).map(x=>gtx(x,lv))})));
+  if((!bins||bins.length<2)&&f.venn)bins=uniq([{name:f.venn.a,items:V(f.venn.left).map(x=>gtx(x,lv))},{name:f.venn.b,items:V(f.venn.right).map(x=>gtx(x,lv))}]);
+  if((!bins||bins.length<2)&&task?.kind==='sort')bins=uniq(task.bins);
+  return bins&&bins.length>=2?bins:null}
+ function playKitchen(){const bins=kitchenData();if(!bins)return hub();let miss=0,sel=null,done=0;const total=bins.reduce((a,b)=>a+b.items.length,0);
+  const side=[el('div',{class:'kt-counter'}),el('div',{class:'kt-counter'})],plates=[el('div',{class:'kt-orders'}),el('div',{class:'kt-orders'})],stock=[el('div',{class:'kt-stock'}),el('div',{class:'kt-stock'})];
+  const msg=el('p',{class:'g-msg',role:'status','aria-live':'polite'});
+  bins.forEach((b,i)=>{const s=i%2;const pl=el('button',{class:'kt-plate',type:'button',style:'--c:'+W(i),'data-k':i},el('span',{class:'kt-ticket'},el('small',{},'Objednávka'),el('b',{},b.name)),el('span',{class:'kt-dish'}),el('span',{class:'kt-need'},b.items.map(()=>el('i',{}))));pl._s=s;pl.addEventListener('click',()=>serve(pl));if(ms)pl.addEventListener('click',()=>{if(!sel)say(b.name,true)});plates[s].append(pl)});
+  const ings=bins.flatMap((b,i)=>b.items.map(t=>({t,k:i})));
+  shuffle(ings).forEach(g=>{const own=g.k%2,s=Math.random()<.7?1-own:own;const it=typeof g.t==='object'?g.t:{t:g.t};
+   const b=el('button',{class:'kt-ing'+(it.svg?' pic':''),type:'button','aria-label':it.t},it.svg?el('span',{class:'kt-pic',html:uniqIds(it.svg)}):'',el('span',{},it.t));b._k=g.k;b._s=s;b._t=it.t;
+   b.addEventListener('click',e=>{e.stopPropagation();if(sel)sel.classList.remove('sel');sel=sel===b?null:b;sel?.classList.add('sel');gSnd('tap');if(ms&&sel)say(it.t)});stock[s].append(b)});
+  const win=el('button',{class:'kt-window',type:'button','aria-label':'Okienko: podať susedovi'},el('span',{class:'kt-shutter'}),el('b',{},'Okienko'),el('small',{},'podaj susedovi'));
+  win.addEventListener('click',()=>{if(!sel){msg.textContent='Najprv ťukni na surovinu, ktorú chceš podať.';return}const s=sel._s,n=1-s;sel.classList.add('fly'+(s?'L':'R'));const it=sel;sel=null;gSnd('flip');
+   setTimeout(()=>{it.classList.remove('sel','flyL','flyR');it._s=n;stock[n].append(it);it.classList.add('arrive');setTimeout(()=>it.classList.remove('arrive'),500)},380)});
+  function serve(pl){if(!sel)return;if(sel._s!==pl._s){msg.textContent='Tento tanier je u suseda. Podaj mu surovinu cez okienko.';gSnd('tap');return}
+   if(sel._k===+pl.dataset.k){const it=sel;sel=null;it.remove();pl.querySelector('.kt-dish').append(el('span',{class:'kt-on'},it._t));const need=pl.querySelector('.kt-need i:not(.ok)');need?.classList.add('ok');done++;gSnd('ok');cheer('yes');msg.textContent='';
+    if(!pl.querySelector('.kt-need i:not(.ok)')){pl.classList.add('ready');gSnd('win')}
+    if(done===total)setTimeout(()=>finish('kuchyna',miss===0?3:miss<=2?2:1,'Všetky objednávky vybavené'+(miss?' · vrátené jedlá: '+miss:' · bez jedinej chyby')),900)}
+   else{miss++;pl.classList.remove('shake');void pl.offsetWidth;pl.classList.add('shake');gSnd('bad');cheer('no');msg.textContent='Toto do objednávky „'+bins[+pl.dataset.k].name+'“ nepatrí.';if(ms)say('Toto sem nepatrí',true);sel.classList.remove('sel');sel=null}}
+  side[0].append(el('h3',{},'Kuchár 1'),plates[0],stock[0]);side[1].append(el('h3',{},'Kuchár 2'),plates[1],stock[1]);
+  stage(el('div',{class:'kt-wrap'},el('p',{class:'g-intro'},ms?'Daj do každého taniera, čo doň patrí. Čo máš na zlej strane, podaj cez okienko kamarátovi.':'Hrajú dvaja kuchári pri tabuli alebo dve skupiny. Ťuknite na surovinu a potom na tanier. Čo patrí do objednávky suseda, podajte mu cez okienko.'),
+   el('div',{class:'kt-kitchen'},side[0],win,side[1]),msg));if(ms)say('Daj do každého taniera, čo doň patrí.',true)}
  window.__klbkoGame={games:games.map(g=>g.k),run,hub,finish};
  hub();
 }

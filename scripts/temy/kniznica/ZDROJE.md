@@ -24,3 +24,4 @@ Servier (CC BY 3.0): servier-slimak.svg (snail), servier-oblicka.svg (kidney-1),
   Od 14. 12. aj scény dávky 13 (`sceny-davka13.mjs`: povolania, plávanie, papiereň, internet…) a doplnkové animácie (`animacie-dopln.mjs`).
   Od 14. 12. aj scény dávky 14 (`sceny-davka14.mjs`: spev, tanec, voľby, práva dieťaťa, futbal, textil, komiks, robot…).
   Od 14. 12. popoludní: telesná výchova kreslená vlastnými športovými piktogramami (`piktogramy.mjs`, `sceny-sport.mjs`), scény dávky 15 v `sceny-davka15.mjs`.
+  Od 18. 12. aj scény dávky 16 (`sceny-davka16.mjs`: lyžovanie, Vianoce, štátne sviatky, plasty, drevo a 10 tém pre MŠ). Obrázky pre MŠ cez funkciu `FP` v `kresby.mjs`.

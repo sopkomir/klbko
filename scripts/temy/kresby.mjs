@@ -398,3 +398,5 @@ K.fish = fishNew;
 
 
 export default K;
+// Fluent ikona ako samostatný obrázok (pre podobu Obrázky v MŠ), id s vlastnou predponou
+export const FP = name => { const pf = 'fp' + (++FLN) + '_'; return fluSrc(name).replace(/\bid="([^"]+)"/g, (m, a) => `id="${pf}${a}"`).replace(/url\(#([^)]+)\)/g, (m, a) => `url(#${pf}${a})`).replace(/href="#([^"]+)"/g, (m, a) => `href="#${pf}${a}"`); };
