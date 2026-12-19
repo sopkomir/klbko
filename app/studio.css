@@ -970,3 +970,20 @@ body.student #gameBtn{font-size:18px;padding:12px 22px;border-radius:999px;anima
 .rp-opt.right{border-color:#1f9d6b;background:#e8f5e9}.rp-opt.wrong{border-color:#e5376b;background:#ffebee}
 @media (max-width:760px){.rp-grid{grid-template-columns:110px 1fr;gap:10px;padding:10px}.rp-opts{grid-template-columns:1fr}}
 .rp-hud .ms-shield i:not(.on){background:#cfd8dc}
+/* Herňa: Nočná obloha (19. 12.) */
+.st-grid{display:grid;grid-template-columns:minmax(260px,1.1fr) 1fr;gap:18px;align-items:start;background:linear-gradient(160deg,#0f1638,#26306b 60%,#4a3f7a);border-radius:18px;padding:16px}
+.st-sky svg{width:100%;height:auto;display:block;border-radius:12px}
+.st-star .st-shape{fill:#5c6499;transition:fill .5s,transform .5s}
+.st-star .st-glow{opacity:0;transition:opacity .6s}
+.st-star.now .st-shape{fill:#9fa8da;animation:stPulse 1.4s ease-in-out infinite}
+.st-star.on .st-shape{fill:#fff3b0;transform:scale(1.35)}.st-star.on .st-glow{opacity:1}
+.st-star.dim .st-shape{fill:#454c7a}
+@keyframes stPulse{50%{transform:scale(1.25)}}
+.st-lines{transition:opacity 1.2s}
+.st-shoot{opacity:0}.st-sky.shoot .st-shoot{animation:stShoot 1s ease-out}
+@keyframes stShoot{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(220px,80px)}}
+.st-sky.done .st-star.on .st-shape{animation:stPulse 2s ease-in-out infinite}
+.st-hud{color:#fff3c4;font:700 15px/1.2 var(--f-easy)}
+.st-grid .ms-info .q-why{background:#fff}
+@media (max-width:760px){.st-grid{grid-template-columns:1fr;padding:10px}}
+@media (prefers-reduced-motion:reduce){.st-star.now .st-shape,.st-sky.done .st-star.on .st-shape,.st-sky.shoot .st-shoot{animation:none}}

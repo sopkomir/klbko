@@ -1222,6 +1222,7 @@ const G_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.50
 const G_FIRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4 0-7-2.800-7-6.600 0-3.600 2.600-5.600 3.600-8.400.3 1.900 1.300 3 2.400 3.600-.4-3.400 1.300-6.700 4-8.600-.2 2.800 1 4.600 2.500 6.400 1.300 1.600 2.500 3.300 2.500 6 0 4.300-3.400 7.600-8 7.600z"/></svg>';
 const G_ICON={
  detektiv:'<svg viewBox="0 0 80 64"><rect x="12" y="10" width="40" height="46" rx="4" fill="#fff"/><path d="M18 22h28M18 30h20M18 38h24" stroke="#c9b8e6" stroke-width="4"/><circle cx="50" cy="38" r="13" fill="none" stroke="#ffe082" stroke-width="6"/><path d="M59 47l11 11" stroke="#ffe082" stroke-width="7" stroke-linecap="round"/></svg>',
+ hviezdy:'<svg viewBox="0 0 80 64"><path d="M10 18L26 14L38 22L48 32L50 48L70 52L74 34z" fill="none" stroke="#ffe082" stroke-width="2" stroke-dasharray="3 3"/><g fill="#fff8c4"><circle cx="10" cy="18" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="38" cy="22" r="3"/><circle cx="48" cy="32" r="3.5"/><circle cx="50" cy="48" r="3.5"/><circle cx="70" cy="52" r="3.5"/><circle cx="74" cy="34" r="3.5"/></g><circle cx="66" cy="12" r="7" fill="#fff3c4"/></svg>',
  lano:'<svg viewBox="0 0 80 64"><path d="M4 62L28 20L40 6L52 22L76 62z" fill="#fff" opacity=".9"/><path d="M40 6V0" stroke="#5d4037" stroke-width="2"/><path d="M40 1h12l-3 3l3 3H40z" fill="#ffe082"/><path d="M40 14V60" stroke="#8d6e63" stroke-width="3" stroke-dasharray="2 4"/><circle cx="40" cy="40" r="5" fill="#ffe082"/><circle cx="40" cy="52" r="5" fill="#4fc3f7"/></svg>',
  misia:'<svg viewBox="0 0 80 64"><circle cx="16" cy="48" r="9" fill="#ffe082"/><circle cx="64" cy="14" r="6" fill="#fff"/><circle cx="66" cy="46" r="4" fill="#fff"/><path d="M40 6c12 10 13 26 10 38H30C27 32 28 16 40 6z" fill="#fff"/><circle cx="40" cy="26" r="5" fill="#4fc3f7"/><path d="M30 36l-8 12 9-3zM50 36l8 12-9-3z" fill="#ffe082"/><path d="M34 44q6 16 12 0z" fill="#ffb300"/></svg>',
  kuchyna:'<svg viewBox="0 0 80 64"><path d="M14 30h52v8a20 20 0 0 1 -20 20H34a20 20 0 0 1 -20 -20z" fill="#fff"/><rect x="10" y="26" width="60" height="7" rx="3" fill="#ffe082"/><path d="M30 20q-4 -8 0 -14M40 20q-4 -8 0 -14M50 20q-4 -8 0 -14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
@@ -1282,7 +1283,7 @@ function openGame(){
  if(ms){const gr=(T.forms.pics?.groups||[]).map(g=>({name:g.t,items:(g.items||[]).filter(x=>x.svg).slice(0,4)})).filter(g=>g.items.length>=2).slice(0,3);task=gr.length>=2?{kind:'sort',pic:true,bins:gr}:null;if(task)games.push({k:'sort',name:'Obrázková triedička',desc:'Daj obrázky do správnych skupín.',c:2})}
  else if(task)games.push({k:task.kind,name:NAME[task.kind],desc:DESC[task.kind],c:task.kind==='sort'?2:task.kind==='order'?4:5});
  games.push({k:'detektiv',name:'Detektívna kancelária',desc:ms?'Počúvaj stopy a nájdi skrytý obrázok.':'Stopy očistia podozrivých. Kto ostane, je hľadaný pojem.',c:6,needs:'case'});
- if(quiz.length>=3)games.push({k:'lano',name:'Spoločný výstup',desc:ms?'Vylezme spolu na kopec.':'Celá trieda na jednom lane: správna odpoveď je krok hore.',c:1});if(quiz.length>=3)games.push({k:'misia',name:'Vesmírna misia',desc:ms?'Doveď raketku na správnu planétu.':'Trieda radí, pilot vedie raketu na správnu planétu.',c:2});
+ if(quiz.length>=3)games.push({k:'hviezdy',name:'Nočná obloha',desc:ms?'Rozsvieť hviezdičky na oblohe.':'Správne odpovede rozsvecujú hviezdy, na konci sa ukáže súhvezdie.',c:3});if(quiz.length>=3)games.push({k:'lano',name:'Spoločný výstup',desc:ms?'Vylezme spolu na kopec.':'Celá trieda na jednom lane: správna odpoveď je krok hore.',c:1});if(quiz.length>=3)games.push({k:'misia',name:'Vesmírna misia',desc:ms?'Doveď raketku na správnu planétu.':'Trieda radí, pilot vedie raketu na správnu planétu.',c:2});
  games.push({k:'kuchyna',name:'Školská kuchyňa',desc:ms?'Daj na tanier, čo doň patrí, a pomôž kamarátovi.':'Dvaja kuchári plnia objednávky a podávajú si cez okienko.',c:4,needs:'kitchen'});
  for(let gi=games.length-1;gi>=0;gi--){const g=games[gi];if((g.needs==='case'&&!caseData())||(g.needs==='kitchen'&&!kitchenData()))games.splice(gi,1)}
  if(!games.length){setStatus('Pre túto tému zatiaľ nemáme hru.',true);return}
@@ -1295,7 +1296,7 @@ function openGame(){
   el('div',{class:'g-top noprint'},klb,el('div',{class:'g-ttl'},el('small',{},'Herňa'),el('b',{},T.title)),el('span',{class:'spacer'}),back,sndB,el('button',{class:'btn',type:'button',onclick:close},'Zavrieť')),body);
  root.replaceChildren(ov);
  const stage=(n,inGame=true)=>{back.style.display=inGame?'':'none';body.replaceChildren(n);body.scrollTop=0;ov.scrollTop=0};
- const run=k=>{gSnd('tap');if(k==='detektiv')playDetective();else if(k==='misia')playMission();else if(k==='lano')playRope();else if(k==='kuchyna')playKitchen();else if(k==='kviz')playQuiz();else if(k==='pexeso')(pics.length>=3?playPicPexeso:playPexeso)();else playBoard(task)};
+ const run=k=>{gSnd('tap');if(k==='detektiv')playDetective();else if(k==='misia')playMission();else if(k==='lano')playRope();else if(k==='hviezdy')playStars();else if(k==='kuchyna')playKitchen();else if(k==='kviz')playQuiz();else if(k==='pexeso')(pics.length>=3?playPicPexeso:playPexeso)();else playBoard(task)};
 
  function hub(){
   const total=games.reduce((a,g)=>a+G_HV.of(tid,g.k),0);
@@ -1424,6 +1425,24 @@ function openGame(){
      if(items.length<4){msg.textContent='Treba aspoň 4 riadky s podozrivým aj stopou.';return}try{localStorage.setItem(('klbko-pripad-'+tid),JSON.stringify(items))}catch(e){}playDetective(true)}},'Uložiť a hrať'),
     el('button',{class:'btn big',type:'button',onclick(){try{localStorage.removeItem(('klbko-pripad-'+tid))}catch(e){}playDetective(true)}},'Späť na prípad z témy')))))}
 
+ /* --- Súhvezdie: každá správna odpoveď rozsvieti hviezdu Veľkého voza, na konci sa súhvezdie spojí --- */
+ function playStars(){const qs=shuffle(quiz).slice(0,ms?4:7),N=qs.length;let i=0,ok=0,busy=false;const lit=[];
+  const P=[[40,70],[105,58],[162,84],[210,120],[220,182],[318,196],[338,128]].slice(0,N);
+  const bg=Array.from({length:40},(_,k)=>`<circle cx="${(k*83)%400}" cy="${(k*47)%250}" r="${k%3?0.9:1.5}" fill="#fff" opacity=".6"><animate attributeName="opacity" values=".2;.9;.2" dur="${2+k%4}s" begin="${(k%7)*.4}s" repeatCount="indefinite"/></circle>`).join('');
+  const sky=el('div',{class:'st-sky',html:`<svg viewBox="0 0 400 260" aria-hidden="true"><defs><radialGradient id="stGlow"><stop offset="0" stop-color="#fff8c4"/><stop offset=".4" stop-color="#ffe082" stop-opacity=".6"/><stop offset="1" stop-color="#ffe082" stop-opacity="0"/></radialGradient></defs>${bg}<path d="M352 22A22 22 0 1 0 374 52A19 19 0 1 1 352 22z" fill="#fff3c4"/><path d="M0 260V232Q60 214 120 228T250 222T400 230V260z" fill="#121838"/><path class="st-lines" d="M${P.map(p=>p.join(' ')).join('L')}${N>=7?'L'+P[3].join(' '):''}" fill="none" stroke="#ffe082" stroke-width="1.6" stroke-dasharray="4 5" opacity="0"/>${P.map(([x,y],k)=>`<g class="st-star" data-k="${k}" transform="translate(${x} ${y})"><circle class="st-glow" r="22" fill="url(#stGlow)"/><path class="st-shape" d="M0 -9L2.6 -2.8L9 -2.6L4 1.6L5.6 8L0 4.4L-5.6 8L-4 1.6L-9 -2.6L-2.6 -2.8z"/></g>`).join('')}<path class="st-shoot" d="M60 30l60 22" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`});
+  const stars=[...sky.querySelectorAll('.st-star')],lines=sky.querySelector('.st-lines');
+  const hud=el('div',{class:'st-hud'}),q=el('div',{class:'rp-q'}),opts=el('div',{class:'rp-opts'}),info=el('div',{class:'ms-info',role:'status','aria-live':'polite'});
+  const paint=()=>{hud.replaceChildren(el('span',{},'Rozsvietené hviezdy: '+ok+' z '+N));stars.forEach((s,k)=>s.classList.toggle('now',k===i&&i<N))};
+  function show(){busy=false;paint();info.replaceChildren();const Q=qs[i];
+   q.replaceChildren(el('small',{},'Hviezda '+(i+1)+' z '+N),el('b',{},Q.q),ms?el('button',{class:'btn q-say',type:'button',onclick:()=>say(Q.q+' '+Q.o.join(', '),true)},ic('sound',''),'Prečítaj'):'');
+   opts.replaceChildren(...Q.o.map((t,j)=>{const b=el('button',{class:'rp-opt',type:'button'},t);b.addEventListener('click',()=>pick(b,j));return b}));if(ms)say(Q.q,true)}
+  function pick(b,j){if(busy)return;busy=true;const Q=qs[i],right=j===Q.k;[...opts.children].forEach((x,k)=>{x.disabled=true;if(k===Q.k)x.classList.add('right')});
+   if(right){ok++;stars[i].classList.add('on');sky.classList.remove('shoot');void sky.offsetWidth;sky.classList.add('shoot');gSnd('ok');cheer('yes')}else{b.classList.add('wrong');stars[i].classList.add('dim');gSnd('flip');cheer('no')}
+   paint();const last=i+1>=N;const nb=el('button',{class:'btn main big',type:'button',onclick:next},last?'Pozrieť súhvezdie →':'Ďalšia hviezda →');
+   info.replaceChildren(el('p',{class:'q-why '+(right?'ok':'no')},el('b',{},right?'Hviezda sa rozsvietila!':'Táto hviezda ešte spí.'),' ',Q.w||('Správne je: '+Q.o[Q.k])),nb);nb.focus({preventScroll:true});if(ms)say(right?'Výborne':'Správne je '+Q.o[Q.k],true)}
+  function next(){i++;if(i>=N){stars.forEach(s=>s.classList.remove('now'));lines.style.opacity='1';sky.classList.add('done');gSnd('ok');
+    setTimeout(()=>finish('hviezdy',ok===N?3:ok>=N*.6?2:ok>0?1:0,(N>=7?'Veľký voz: ':'Súhvezdie: ')+ok+' z '+N+' hviezd svieti'),1600);return}show()}
+  stage(el('div',{class:'rp-wrap'},el('p',{class:'g-intro'},ms?'Rozsvieťme spolu hviezdičky na nočnej oblohe!':'Celá trieda rozsvecuje nočnú oblohu. Každá správna odpoveď zapáli jednu hviezdu a na konci sa hviezdy spoja do súhvezdia'+(N>=7?' Veľký voz.':'.')),el('div',{class:'st-grid'},sky,el('div',{class:'rp-side'},hud,q,opts,info))));show()}
  /* --- Spoločný výstup: celá trieda na jednom lane, správna odpoveď = krok hore, chyba = pošmyknutie --- */
  function playRope(){const qs=shuffle(quiz).slice(0,ms?4:7),N=qs.length;let i=0,h=0,lives=3,ok=0,busy=false;
   const H=300,top=40,y=s=>top+H-(H*s/N),cols=['#e5376b','#2f5bd3','#1f9d6b','#f59e0b'];
