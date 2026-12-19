@@ -954,3 +954,19 @@ body.student #gameBtn{font-size:18px;padding:12px 22px;border-radius:999px;anima
 @media (max-width:760px){.dt-wrap{grid-template-columns:minmax(0,1fr)}.kt-kitchen{grid-template-columns:minmax(0,1fr)}.kt-window{margin:0 16px;padding:10px}.kt-ing.flyR,.kt-ing.flyL{transform:translateY(80px) scale(.7)}.ms-ball{width:80px;height:80px}.ms-sky{padding-bottom:120px}}
 @media (max-width:560px){.kid .g-back-t{display:none}.kid .g-top{gap:6px;padding:8px 10px}.kid .g-ttl b{font-size:14px;line-height:1.15}.kid .g-mascot{width:38px;height:38px}.kid .g-body{padding:12px 10px 30px}.q-opt{min-height:60px;font-size:17px}.dt-sus{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.dt-right{order:-1}.dt-clue{position:sticky;top:64px;z-index:3}}
+/* Herňa: Spoločný výstup (19. 12.) */
+.rp-grid{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:18px;align-items:start;background:linear-gradient(#cfe9fb,#f2fafe);border-radius:18px;padding:16px}
+.rp-wall svg{width:100%;height:auto;display:block}
+.rp-team{transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.rp-wall.slip svg{animation:rpSlip .5s}
+@keyframes rpSlip{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.rp-hud{color:#1d2440}
+.rp-q{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 0 #d6dee9}
+.rp-q small{display:block;color:#78909c;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.75rem}
+.rp-q b{font-size:1.25rem;line-height:1.3}
+.rp-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp-opt{font:inherit;font-weight:700;font-size:1.05rem;padding:14px;border-radius:14px;border:3px solid #d6dee9;background:#fff;cursor:pointer;text-align:left}
+.rp-opt:hover:not(:disabled){border-color:#2f5bd3}
+.rp-opt.right{border-color:#1f9d6b;background:#e8f5e9}.rp-opt.wrong{border-color:#e5376b;background:#ffebee}
+@media (max-width:760px){.rp-grid{grid-template-columns:110px 1fr;gap:10px;padding:10px}.rp-opts{grid-template-columns:1fr}}
+.rp-hud .ms-shield i:not(.on){background:#cfd8dc}
