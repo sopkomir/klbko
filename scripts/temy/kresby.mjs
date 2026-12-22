@@ -329,7 +329,7 @@ export const K = { heron, squirrel, waterLily, cattail, moon, lizard, barn, fenc
 import fs from 'node:fs';
 const FLU = {};
 let FLN = 0;
-const fluSrc = n => (FLU[n] ??= fs.readFileSync(new URL('./fluent/' + n + '.svg', import.meta.url), 'utf8'));
+const fluSrc = n => (FLU[n] ??= fs.readFileSync(new URL('./fluent/' + n + '.svg', import.meta.url), 'utf8').replace(/^<svg[^>]*>/, h => h.replace(/\s(width|height)="[^"]*"/g, '')));
 // zmena odtieňa farieb (na prefarbenie ryby)
 const hue = (src, h2, sat = 1) => src.replace(/#([0-9a-f]{6})\b/gi, (m, hx) => {
   let [r, g, b] = [0, 2, 4].map(i => parseInt(hx.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;

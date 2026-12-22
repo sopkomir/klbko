@@ -87,7 +87,7 @@ const perspektiva = (() => {
     + draw(`M60 ${VY}H1140`, '#1d2440', 4, D, .02, .12, 1100)
     + show(`<circle cx="${VX}" cy="${VY}" r="9" fill="#e53935"/><circle cx="${VX}" cy="${VY}" r="22" fill="none" stroke="#e53935" stroke-width="3"><animate attributeName="r" values="12;28;12" dur="1.500s" repeatCount="indefinite"/></circle>`, D, .14, .95)
     + draw(`M200 600L${VX} ${VY}`, '#1d2440', 4, D, .18, .28, 600) + draw(`M1000 600L${VX} ${VY}`, '#1d2440', 4, D, .2, .3, 600)
-    + show(`<path d="M200 600L${VX} ${VY}L1000 600z" fill="#b0bec5" opacity=".6"/>`, D, .32, .95) + draw(`M600 600L${VX} ${VY + 6}`, '#fff', 6, D, .34, .4, 400, ' stroke-dasharray="30 24"')
+    + show(`<path d="M200 600L${VX} ${VY}L1000 600z" fill="#b0bec5" opacity=".6"/>`, D, .32, .95) + draw(`M600 600L${VX} ${VY + 6}`, '#fff', 6, D, .34, .4, 400)
     + [100, 250, 360, 440, 490].map((x, i) => pole(x, i)).join('') + [1100, 950, 840, 760, 710].map((x, i) => pole(x, i)).join('')
     + draw(`M100 ${560 - 220}L${VX} ${VY}M1100 ${560 - 220}L${VX} ${VY}`, '#ff9800', 2, D, .62, .7, 600, ' opacity=".8"');
   return sc(b, { Horizont: [250, VY], 'Úbežník': [VX, VY], 'Zbiehajúce sa čiary': [400, 425], 'Zmenšovanie': [250, 420], 'Vzdušná perspektíva': [880, 170] });

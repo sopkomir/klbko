@@ -987,19 +987,7 @@ body.student #gameBtn{font-size:18px;padding:12px 22px;border-radius:999px;anima
 .st-grid .ms-info .q-why{background:#fff}
 @media (max-width:760px){.st-grid{grid-template-columns:1fr;padding:10px}}
 @media (prefers-reduced-motion:reduce){.st-star.now .st-shape,.st-sky.done .st-star.on .st-shape,.st-sky.shoot .st-shoot{animation:none}}
-/* Vianoce (zapína studio.js triedou .xmas od 1. 12. do 6. 1.) */
-.xmas .brand svg,.xmas .g-mascot svg{overflow:visible}
-.xmas header.top{position:relative}
-.xmas header.top::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:10px;pointer-events:none;
- background:radial-gradient(circle at 50% 40%,#ffd54f 0 2.6px,transparent 3.2px) 0 0/48px 10px,radial-gradient(circle at 50% 40%,#e53950 0 2.6px,transparent 3.2px) 16px 0/48px 10px,radial-gradient(circle at 50% 40%,#2e9b62 0 2.6px,transparent 3.2px) 32px 0/48px 10px;opacity:.85;animation:xLights 3s steps(2) infinite}
-@keyframes xLights{50%{opacity:.55}}
-.xmas .hero{background-image:radial-gradient(circle at 92% 12%,rgba(214,40,59,.07),transparent 40%),radial-gradient(circle at 6% 90%,rgba(46,155,98,.07),transparent 40%)}
-.xmas .btn.main{box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
-.xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.xsnow i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#cfe3f5;opacity:.75;transform:scale(var(--s));animation:xFall 12s linear infinite}
-@keyframes xFall{to{transform:translate(var(--dx),105vh) scale(var(--s))}}
-@media print{.xsnow,.xmas header.top::after{display:none}}
-@media (prefers-reduced-motion:reduce){.xmas header.top::after{animation:none}}
+
 /* Herňa: Zdobíme stromček, Záhradka, Vláčik (22. 12.) */
 .xt-grid{background:linear-gradient(160deg,#1c2d5a,#3b4f8f 60%,#6a77b8)}
 .xt-tree svg{max-height:400px;margin:auto}
@@ -1071,3 +1059,82 @@ body.student #gameBtn{font-size:18px;padding:12px 22px;border-radius:999px;anima
 .kc-foot .btn.main{background:#ffd54f;color:#1d2440;box-shadow:0 3px 0 #c9a22c}
 @media (max-width:760px){.kc-grid{grid-template-columns:1fr}.kc-scene{height:180px}.kc-cube{width:110px;height:110px}.kc-f1{transform:translateZ(55px)}.kc-f2{transform:rotateY(90deg) translateZ(55px)}.kc-f3{transform:rotateX(90deg) translateZ(55px)}.kc-f4{transform:rotateY(-90deg) translateZ(55px)}.kc-f5{transform:rotateX(-90deg) translateZ(55px)}.kc-f6{transform:rotateY(180deg) translateZ(55px)}.kc-face b{font-size:15px}.kc-ic svg{width:30px;height:30px}.kc-list{grid-template-columns:1fr 1fr}.kc-topic{display:none}.kc-q{font-size:18px}}
 .kc-wrap .g-intro{color:#eaf7f2;font-weight:600}
+
+/* ===== Energia (22. 12.): výraznejší, hravý vzhľad celej aplikácie ===== */
+:root{--e1:#ff3d7f;--e2:#ff8a1f;--e3:#7b4fe0;--e4:#14b8a6;--e5:#ffc21a;--ink3d:rgba(22,33,77,.18)}
+body{background:radial-gradient(900px 520px at 100% -10%,rgba(255,138,31,.16),transparent 60%),radial-gradient(800px 600px at -10% 20%,rgba(123,79,224,.13),transparent 60%),radial-gradient(700px 500px at 60% 110%,rgba(20,184,166,.12),transparent 60%),var(--bg);background-attachment:fixed}
+header.top{background:var(--surface);border:0!important;border-radius:22px;padding:10px 14px!important;margin-top:12px;box-shadow:0 2px 0 var(--ink3d),0 10px 30px rgba(22,33,77,.08)}
+.brand svg{width:46px!important;height:46px!important;filter:drop-shadow(0 3px 0 rgba(176,23,79,.25));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.brand:hover svg{transform:rotate(-12deg) scale(1.08)}
+.brand b{font:800 30px/1 var(--f-display)!important;letter-spacing:-.03em;background:linear-gradient(95deg,var(--e1),var(--e2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{border-radius:14px!important;border:2px solid var(--line)!important;box-shadow:0 3px 0 var(--line);font-weight:700;transition:transform .12s,box-shadow .12s,border-color .12s,background .12s}
+.btn:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 5px 0 var(--line);border-color:var(--e1)!important}
+.btn:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.main{background:linear-gradient(135deg,var(--e1),var(--e2))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 0 #c2185b,0 8px 20px rgba(255,61,127,.3)}
+.btn.main:hover:not([disabled]){box-shadow:0 6px 0 #c2185b,0 12px 26px rgba(255,61,127,.35)}
+/* hero */
+.hero{position:relative;overflow:hidden;border:0!important;border-radius:28px!important;color:#fff;background:linear-gradient(125deg,#5b2be0 0%,#c2187a 48%,#ff7a1a 100%)!important;box-shadow:0 6px 0 rgba(91,43,224,.35),0 24px 60px rgba(194,24,122,.25)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:420px;height:420px;right:-120px;top:-180px;background:radial-gradient(circle,rgba(255,194,26,.55),transparent 65%)}
+.hero::after{width:360px;height:360px;left:-140px;bottom:-200px;background:radial-gradient(circle,rgba(20,184,166,.55),transparent 65%)}
+.hero>*{position:relative;z-index:1}
+.hero h1{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.hero p{color:rgba(255,255,255,.9)!important}
+.hero-points li{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;backdrop-filter:blur(4px)}
+.hero-points li::before{color:#ffe066!important}
+.hero-search input{background-color:#fff!important;background-size:22px!important;background-position:18px center!important;padding-left:52px!important;color:#16214d;border:0!important;box-shadow:0 5px 0 rgba(0,0,0,.15),0 12px 30px rgba(0,0,0,.18);border-radius:18px!important;min-height:62px!important}
+.hero-search input:focus{box-shadow:0 5px 0 rgba(0,0,0,.15),0 0 0 5px rgba(255,224,102,.75)!important}
+.hero-demo{transform:rotate(1.5deg);border:6px solid #fff!important;box-shadow:0 8px 0 rgba(0,0,0,.15),0 24px 50px rgba(0,0,0,.3)!important}
+.hero-demo:hover,.hero-demo:focus-visible{transform:rotate(0deg) translateY(-4px) scale(1.01)}
+/* stupne */
+.stage{border:0!important;background:var(--surface)!important;box-shadow:0 4px 0 var(--sc,var(--line)),0 6px 16px rgba(22,33,77,.08);min-height:52px!important;padding:8px 20px!important;font-size:17px!important;transition:transform .12s,box-shadow .12s}
+.stage:nth-child(1){--sc:var(--e1)}.stage:nth-child(2){--sc:#22b573}.stage:nth-child(3){--sc:var(--e2)}.stage:nth-child(4){--sc:var(--e3)}
+.stage:hover{transform:translateY(-2px)}
+.stage[aria-pressed="true"]{background:var(--sc)!important;color:#fff!important;box-shadow:0 4px 0 rgba(0,0,0,.2),0 10px 22px rgba(22,33,77,.16)}
+/* predmety */
+.chip{border:2px solid var(--line)!important;border-radius:999px!important;font-weight:700!important;background:var(--surface);transition:transform .12s,background .12s}
+.chip[style*="--sc"]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sc);margin-right:7px}
+.chip:hover{transform:translateY(-1px);border-color:var(--sc,var(--e1))!important}
+.chip[aria-pressed="true"]{background:var(--sc,var(--fg))!important;border-color:var(--sc,var(--fg))!important;color:#fff!important}
+.chip[aria-pressed="true"]::before{background:#fff}
+/* karty tém */
+.tcards{gap:16px!important}
+.tcard{--sc:var(--e1);border:0!important;border-radius:20px!important;padding:8px 8px 12px!important;background:var(--surface);box-shadow:0 4px 0 color-mix(in srgb,var(--sc) 55%,transparent),0 8px 22px rgba(22,33,77,.08);position:relative;transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .18s}
+.tcard::before{content:"";position:absolute;left:14px;right:14px;top:0;height:5px;border-radius:0 0 6px 6px;background:var(--sc)}
+.tcard img,.tcard .noimg{border-radius:14px!important;transition:transform .3s}
+.tcard:hover,.tcard:focus-visible{transform:translateY(-5px) rotate(-.6deg)!important;box-shadow:0 7px 0 var(--sc),0 18px 36px rgba(22,33,77,.16)!important}
+.tcard:hover img{transform:scale(1.04)}
+.tcard{overflow:hidden}
+.tcard b{font:700 15px/1.25 var(--f-display)!important;padding:0 4px}
+.tcard small{color:var(--sc)!important;font-weight:700;padding:0 4px}
+.home-count{font:800 18px/1.2 var(--f-display)}
+/* téma */
+.rail button{border:2px solid var(--line)!important;border-radius:16px!important;box-shadow:0 3px 0 var(--line);transition:transform .12s}
+.rail button:hover{transform:translateY(-2px)}
+.rail button[aria-pressed="true"]{border-color:var(--e1)!important;background:color-mix(in srgb,var(--e1) 10%,var(--surface))!important;box-shadow:0 3px 0 var(--e1)!important}
+.rail button[aria-pressed="true"] svg{color:var(--e1)!important}
+#gameBtn{background:linear-gradient(135deg,var(--e4),#22c55e)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 0 #0f8f7f!important}
+#boardBtn{background:linear-gradient(135deg,var(--e3),#4f6bff)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 0 #3b2a9e!important}
+#gameBtn svg,#boardBtn svg{color:#fff}
+.brief.own{border:0!important;border-radius:24px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--e5) 22%,var(--surface)),color-mix(in srgb,var(--e2) 14%,var(--surface)))!important;box-shadow:0 4px 0 color-mix(in srgb,var(--e2) 45%,transparent)}
+@media (prefers-reduced-motion:reduce){.tcard,.btn,.stage,.chip,.brand svg{transition:none}}
+
+/* ===== Vianoce (studio.js pridá .xmas od 1. 12. do 6. 1.) ===== */
+.xmas .brand svg,.xmas .g-mascot svg{overflow:visible}
+.xmas .brand svg{filter:none}
+.xmas .brand{padding-top:6px}
+.xmas header.top{position:relative}
+.xmas header.top::after{content:"";position:absolute;left:24px;right:24px;bottom:-14px;height:22px;pointer-events:none;
+ background:radial-gradient(ellipse 5px 7px at 50% 62%,#ffd23f 96%,transparent) 0 0/60px 22px,radial-gradient(ellipse 5px 7px at 50% 62%,#ff3d5a 96%,transparent) 20px 0/60px 22px,radial-gradient(ellipse 5px 7px at 50% 62%,#22c55e 96%,transparent) 40px 0/60px 22px,linear-gradient(#2f4f3a,#2f4f3a) 0 6px/100% 2px no-repeat;
+ filter:drop-shadow(0 0 4px rgba(255,210,63,.9));animation:xLights 1.6s steps(2) infinite}
+@keyframes xLights{50%{filter:drop-shadow(0 0 1px rgba(255,210,63,.3));opacity:.8}}
+.xmas .hero::before{background:radial-gradient(circle,rgba(255,194,26,.55),transparent 65%)}
+.xmas .hero{background:linear-gradient(125deg,#9e0f2e 0%,#e3283e 45%,#ff7a1a 100%)!important;box-shadow:0 6px 0 rgba(158,15,46,.35),0 24px 60px rgba(227,40,62,.25)}
+.xmas .hero::after{background:radial-gradient(circle,rgba(34,197,94,.5),transparent 65%)}
+.xsnow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.xsnow i{position:absolute;top:-30px;color:#fff;filter:drop-shadow(0 0 1px #7aa7d6) drop-shadow(0 1px 2px rgba(60,110,170,.45));animation-name:xFall,xSpin;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite}
+.xsnow i svg{width:100%;height:100%;display:block}
+@keyframes xFall{to{transform:translate(var(--dx),110vh)}}
+@keyframes xSpin{50%{rotate:180deg}}
+@media print{.xsnow,.xmas header.top::after{display:none}}
+@media (prefers-reduced-motion:reduce){.xmas header.top::after{animation:none}}
